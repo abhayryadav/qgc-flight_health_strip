@@ -1,0 +1,40 @@
+# branch: feature/flight-health-strip   base: 8229b8956
+
+ M src/AppSettings/pages/FlyView.SettingsUI.json
+ M src/FlyView/CMakeLists.txt
+ A src/FlyView/FlightHealthAlertBanner.qml
+ A src/FlyView/FlightHealthStrip.qml
+ A src/FlyView/FlightHealthStripItem.qml
+ M src/FlyView/FlyViewWidgetLayer.qml
+ M src/Settings/FlyView.SettingsGroup.json
+ M src/Settings/FlyViewSettings.cc
+ M src/Settings/FlyViewSettings.h
+ M src/Vehicle/FactGroups/CMakeLists.txt
+ A src/Vehicle/FactGroups/FlightHealthFact.json
+ A src/Vehicle/FactGroups/FlightHealthFactGroup.cc
+ A src/Vehicle/FactGroups/FlightHealthFactGroup.h
+ M src/Vehicle/Vehicle.cc
+ M src/Vehicle/Vehicle.h
+ M test/Vehicle/CMakeLists.txt
+ A test/Vehicle/FlightHealthFactGroupTest.cc
+ A test/Vehicle/FlightHealthFactGroupTest.h
+
+ src/AppSettings/pages/FlyView.SettingsUI.json   |  36 ++-
+ src/FlyView/CMakeLists.txt                      |   3 +
+ src/FlyView/FlightHealthAlertBanner.qml         |  76 +++++
+ src/FlyView/FlightHealthStrip.qml               |  82 +++++
+ src/FlyView/FlightHealthStripItem.qml           |  43 +++
+ src/FlyView/FlyViewWidgetLayer.qml              |  24 +-
+ src/Settings/FlyView.SettingsGroup.json         |  73 +++++
+ src/Settings/FlyViewSettings.cc                 |   7 +
+ src/Settings/FlyViewSettings.h                  |   7 +
+ src/Vehicle/FactGroups/CMakeLists.txt           |   3 +
+ src/Vehicle/FactGroups/FlightHealthFact.json    |  54 ++++
+ src/Vehicle/FactGroups/FlightHealthFactGroup.cc | 393 ++++++++++++++++++++++++
+ src/Vehicle/FactGroups/FlightHealthFactGroup.h  | 172 +++++++++++
+ src/Vehicle/Vehicle.cc                          |   4 +
+ src/Vehicle/Vehicle.h                           |   6 +
+ test/Vehicle/CMakeLists.txt                     |   3 +
+ test/Vehicle/FlightHealthFactGroupTest.cc       | 203 ++++++++++++
+ test/Vehicle/FlightHealthFactGroupTest.h        |  20 ++
+ 18 files changed, 1207 insertions(+), 2 deletions(-)

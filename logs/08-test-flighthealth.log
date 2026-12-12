@@ -1,0 +1,81 @@
+### 2026-12-12T05:03:12+00:00 running: bash /mnt/d/qgc/scripts/08-run-tests.sh -R FlightHealth -V
+UpdateCTestConfiguration  from :/home/a/qgc-dev/qgroundcontrol/build/DartConfiguration.tcl
+Parse Config file:/home/a/qgc-dev/qgroundcontrol/build/DartConfiguration.tcl
+ Add coverage exclude regular expressions.
+ Add coverage exclude: .*_deps/.*
+ Add coverage exclude: .*/test/.*
+ Add coverage exclude: .*/build/.*
+ Add coverage exclude: .*/Qt/.*
+ Add coverage exclude: .*moc_.*
+ Add coverage exclude: .*_autogen/.*
+UpdateCTestConfiguration  from :/home/a/qgc-dev/qgroundcontrol/build/DartConfiguration.tcl
+Parse Config file:/home/a/qgc-dev/qgroundcontrol/build/DartConfiguration.tcl
+Test project /home/a/qgc-dev/qgroundcontrol/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 209
+    Start 209: FlightHealthFactGroupTest
+
+209: Test command: /home/a/qgc-dev/qgroundcontrol/build/Debug/QGroundControl "--unittest:FlightHealthFactGroupTest" "--allow-multiple"
+209: Working Directory: /home/a/qgc-dev/qgroundcontrol/build
+209: Environment variables: 
+209:  QT_QPA_PLATFORM=offscreen
+209:  QT_QUICK_BACKEND=software
+209:  LIBGL_ALWAYS_SOFTWARE=1
+209:  QT_LOGGING_RULES=*.debug=false
+209:  TMPDIR=/home/a/qgc-dev/qgroundcontrol/build/test-tmp/FlightHealthFactGroupTest
+209: Test timeout computed to be: 120
+209: QML debugging is enabled. Only use this in a safe environment.
+209: API.QGCApplication: Qt lib localization for "C" is not present
+209: API.QGCApplication: Error loading source localization for "C"
+209: API.QGCApplication: Error loading json localization for "C"
+209:      0.067 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or later - qt.multimedia.ffmpeg - (unknown:0)
+209: ********* Start testing of FlightHealthFactGroupTest *********
+209: Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 11.5.0 20240719 (Red Hat 11.5.0-11)), ubuntu 24.04
+209: PASS   : FlightHealthFactGroupTest::initTestCase()
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(no data)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(full)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(just above warning)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(at warning)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(at critical)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(autopilot low wins)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(autopilot emergency wins)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(percent worse than state)
+209: PASS   : FlightHealthFactGroupTest::_testBatteryLevel(state only)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(no telemetry)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(good 3D)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(at warning threshold)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(below warning)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(below critical)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(2D fix only)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(no fix)
+209: PASS   : FlightHealthFactGroupTest::_testGpsLevel(RTK fixed)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(never heard)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(healthy)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(silence at limit)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(silence over limit)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(packet loss)
+209: PASS   : FlightHealthFactGroupTest::_testLinkLevel(comm lost)
+209: PASS   : FlightHealthFactGroupTest::_testAlertLatchSuppressesDuplicates()
+209: QWARN  : FlightHealthFactGroupTest::_testCommLostRaisesSingleAlert()      2.594 Warning: "Giving up sending command after max retries: MAV_CMD_REQUEST_MESSAGE requesting: AVAILABLE_MODES" - Vehicle.MavCommandQueue - (MavCommandQueue::_sendFromList:358)
+209: PASS   : FlightHealthFactGroupTest::_testCommLostRaisesSingleAlert()
+209: PASS   : FlightHealthFactGroupTest::cleanupTestCase()
+209: Totals: 27 passed, 0 failed, 0 skipped, 0 blacklisted, 5424ms
+209: ********* Finished testing of FlightHealthFactGroupTest *********
+1/1 Test #209: FlightHealthFactGroupTest ........   Passed    6.21 sec
+
+The following tests passed:
+	FlightHealthFactGroupTest
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+Integration    =   6.21 sec*proc (1 test)
+Vehicle        =   6.21 sec*proc (1 test)
+
+Total Test time (real) =   6.22 sec
+### 2026-12-12T05:03:18+00:00 exit status: 0

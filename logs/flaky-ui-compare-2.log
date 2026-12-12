@@ -1,0 +1,56 @@
+### 2026-12-12T06:20:04+00:00 running: bash /mnt/d/qgc/scripts/tests/flaky-ui-compare.sh 5
+[feature #1] 1/4 Test #232: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 50.98 sec
+[feature #1] 2/4 Test #233: ToolbarIndicatorUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 12.40 sec
+[feature #1] 3/4 Test #237: APMSensorsCalibrationUITest ......   Passed   30.39 sec
+[feature #1] 4/4 Test #238: APMFreshFlashUITest ..............   Passed   13.99 sec
+[feature #1] 50% tests passed, 2 tests failed out of 4
+[baseline #1] 1/4 Test #231: APMVehicleConfigUITest ...........   Passed   50.08 sec
+[baseline #1] 2/4 Test #232: ToolbarIndicatorUITest ...........   Passed   12.69 sec
+[baseline #1] 3/4 Test #236: APMSensorsCalibrationUITest ......   Passed   31.10 sec
+[baseline #1] 4/4 Test #237: APMFreshFlashUITest ..............   Passed   14.12 sec
+[baseline #1] 100% tests passed, 0 tests failed out of 4
+[feature #2] 1/4 Test #232: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 49.87 sec
+[feature #2] 2/4 Test #233: ToolbarIndicatorUITest ...........   Passed   11.73 sec
+[feature #2] 3/4 Test #237: APMSensorsCalibrationUITest ......   Passed   30.21 sec
+[feature #2] 4/4 Test #238: APMFreshFlashUITest ..............   Passed   14.11 sec
+[feature #2] 75% tests passed, 1 tests failed out of 4
+[baseline #2] 1/4 Test #231: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 49.44 sec
+[baseline #2] 2/4 Test #232: ToolbarIndicatorUITest ...........   Passed   12.26 sec
+[baseline #2] 3/4 Test #236: APMSensorsCalibrationUITest ......   Passed   31.83 sec
+[baseline #2] 4/4 Test #237: APMFreshFlashUITest ..............   Passed   13.39 sec
+[baseline #2] 75% tests passed, 1 tests failed out of 4
+[feature #3] 1/4 Test #232: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 49.13 sec
+[feature #3] 2/4 Test #233: ToolbarIndicatorUITest ...........   Passed   11.27 sec
+[feature #3] 3/4 Test #237: APMSensorsCalibrationUITest ......***Failed  Error regular expression found in output. Regex=[FAIL!] 31.44 sec
+[feature #3] 4/4 Test #238: APMFreshFlashUITest ..............   Passed   13.68 sec
+[feature #3] 50% tests passed, 2 tests failed out of 4
+[baseline #3] 1/4 Test #231: APMVehicleConfigUITest ...........   Passed   48.85 sec
+[baseline #3] 2/4 Test #232: ToolbarIndicatorUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 11.98 sec
+[baseline #3] 3/4 Test #236: APMSensorsCalibrationUITest ......   Passed   31.33 sec
+[baseline #3] 4/4 Test #237: APMFreshFlashUITest ..............***Failed  Error regular expression found in output. Regex=[FAIL!] 13.96 sec
+[baseline #3] 50% tests passed, 2 tests failed out of 4
+[feature #4] 1/4 Test #232: APMVehicleConfigUITest ...........   Passed   49.38 sec
+[feature #4] 2/4 Test #233: ToolbarIndicatorUITest ...........   Passed   12.29 sec
+[feature #4] 3/4 Test #237: APMSensorsCalibrationUITest ......***Failed  Error regular expression found in output. Regex=[FAIL!] 31.01 sec
+[feature #4] 4/4 Test #238: APMFreshFlashUITest ..............   Passed   13.94 sec
+[feature #4] 75% tests passed, 1 tests failed out of 4
+[baseline #4] 1/4 Test #231: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 49.53 sec
+[baseline #4] 2/4 Test #232: ToolbarIndicatorUITest ...........   Passed   12.92 sec
+[baseline #4] 3/4 Test #236: APMSensorsCalibrationUITest ......   Passed   30.74 sec
+[baseline #4] 4/4 Test #237: APMFreshFlashUITest ..............   Passed   13.47 sec
+[baseline #4] 75% tests passed, 1 tests failed out of 4
+[feature #5] 1/4 Test #232: APMVehicleConfigUITest ...........   Passed   49.87 sec
+[feature #5] 2/4 Test #233: ToolbarIndicatorUITest ...........   Passed   11.33 sec
+[feature #5] 3/4 Test #237: APMSensorsCalibrationUITest ......   Passed   31.00 sec
+[feature #5] 4/4 Test #238: APMFreshFlashUITest ..............   Passed   13.47 sec
+[feature #5] 100% tests passed, 0 tests failed out of 4
+[baseline #5] 1/4 Test #231: APMVehicleConfigUITest ...........   Passed   49.21 sec
+[baseline #5] 2/4 Test #232: ToolbarIndicatorUITest ...........   Passed   12.16 sec
+[baseline #5] 3/4 Test #236: APMSensorsCalibrationUITest ......   Passed   29.65 sec
+[baseline #5] 4/4 Test #237: APMFreshFlashUITest ..............   Passed   12.90 sec
+[baseline #5] 100% tests passed, 0 tests failed out of 4
+
+=== failed test executions (out of 5 runs x 4 tests = 20 per build)
+feature : 6
+baseline: 4
+### 2026-12-12T06:37:01+00:00 exit status: 0

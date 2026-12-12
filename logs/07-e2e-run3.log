@@ -1,0 +1,76 @@
+### 2026-12-12T06:13:22+00:00 running: bash /mnt/d/qgc/scripts/07-e2e-health-test.sh
+06:13:24  QGC binary: /home/a/qgc-dev/qgroundcontrol/build/Debug/QGroundControl
+sitl: running (pid 1376)
+proxy: running (pid 1375)
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+06:13:27  QGroundControl pid 1385; waiting for vehicle connection and parameter download
+06:13:36  QGC window 2097179 resized to 1600x900
+06:14:12  screenshot 00-connected.png
+06:14:12  STEP 01-baseline: reset everything
+      06:14:12  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:14:12  link drop = 0%
+      06:14:12  param SIM_GPS1_ENABLE = 1
+      06:14:12  param SIM_GPS1_NUMSATS = 10
+      06:14:12  battery remaining set to 100%
+06:14:22  screenshot 01-baseline.png
+06:14:22        alerts raised so far: 0
+06:14:22  STEP 02-battery-warning: battery 25%
+      06:14:22  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:14:22  battery remaining set to 25%
+06:14:33  screenshot 02-battery-warning.png
+06:14:33        alerts raised so far: 1
+06:14:33  STEP 03-battery-dup: battery 25% again (no duplicate)
+      06:14:33  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:14:33  battery remaining set to 25%
+06:14:42  screenshot 03-battery-dup.png
+06:14:42        alerts raised so far: 1
+06:14:42  STEP 04-battery-crit: battery 10%
+      06:14:42  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:14:42  battery remaining set to 10%
+06:14:52  screenshot 04-battery-crit.png
+06:14:52        alerts raised so far: 2
+06:14:52  STEP 05-battery-ok: battery 100%
+      06:14:53  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:14:53  battery remaining set to 100%
+06:15:03  screenshot 05-battery-ok.png
+06:15:03        alerts raised so far: 2
+06:15:03  STEP 06-gps-warning: 6 satellites
+      06:15:03  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:15:03  param SIM_GPS1_NUMSATS = 6
+06:15:12  screenshot 06-gps-warning.png
+06:15:12        alerts raised so far: 3
+06:15:12  STEP 07-gps-lost: GPS disabled
+      06:15:12  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:15:12  param SIM_GPS1_ENABLE = 0
+06:15:22  screenshot 07-gps-lost.png
+06:15:22        alerts raised so far: 4
+06:15:22  STEP 08-gps-ok: GPS enabled, 10 satellites
+      06:15:23  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+      06:15:23  param SIM_GPS1_ENABLE = 1
+06:15:33  screenshot 08-gps-ok.png
+06:15:33        alerts raised so far: 4
+06:15:33  STEP 09-link-degraded: 40% packet loss
+      06:15:33  link drop = 40%
+06:15:42  screenshot 09-link-degraded.png
+06:15:42        alerts raised so far: 5
+06:15:42  STEP 10-link-lost: link cut
+      06:15:42  link drop = 100%
+06:15:53  screenshot 10-link-lost.png
+06:15:53        alerts raised so far: 6
+06:15:53  STEP 11-link-ok: link restored
+      06:15:53  link drop = 0%
+06:16:03  screenshot 11-link-ok.png
+06:16:03        alerts raised so far: 6
+06:16:10  screenshot 12-final.png
+06:16:10  alerts raised (from the QGC log):
+          58.569 alert metric: 0 level: FlightHealthFactGroup::Warning message: "Battery low: 25% remaining" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+          79.055 alert metric: 0 level: FlightHealthFactGroup::Critical message: "Battery critical: 10% remaining" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+         101.055 alert metric: 1 level: FlightHealthFactGroup::Warning message: "GPS degraded: 6 satellites" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+         111.565 alert metric: 1 level: FlightHealthFactGroup::Critical message: "GPS lost: no 3D fix (3 satellites)" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+         133.566 alert metric: 2 level: FlightHealthFactGroup::Warning message: "Telemetry link degraded: 12% packet loss" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+         147.060 alert metric: 2 level: FlightHealthFactGroup::Critical message: "Telemetry link lost" - Vehicle.FlightHealth - (FlightHealthFactGroup::_updateMetric:302)
+06:16:10  done
+06:16:10  teardown
+### 2026-12-12T06:16:10+00:00 exit status: 0

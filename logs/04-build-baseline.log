@@ -1,0 +1,332 @@
+>> Configuring (Debug, tests ON) with Qt at /home/a/Qt/6.11.1/gcc_64
+-- BuildConfig: Qt 6.11.1, GStreamer 1.28.4, NDK r27c
+-- QGC: Using ccache (/usr/bin/ccache)
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- QGC: PIE enabled
+-- Performing Test HAVE_LD_mold
+-- Performing Test HAVE_LD_mold - Success
+-- QGC: Using mold linker
+-- QGC: .venv missing — creating it via tools/setup/install_python.py scripts
+-- QGC: .venv missing generator deps — re-syncing via tools/setup/install_python.py scripts
+-- QGC: using Python venv interpreter /home/a/qgc-dev/qgroundcontrol/.venv/bin/python
+-- Found Python3: /home/a/qgc-dev/qgroundcontrol/.venv/bin/python (found version "3.12.3") found components: Interpreter 
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found WrapOpenGL: TRUE  
+-- Found WrapVulkanHeaders: /usr/include  
+-- Could NOT find Qt6TaskTree (missing: Qt6TaskTree_DIR)
+CMake Warning at /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package):
+  Found package configuration file:
+
+    /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6QmlAssetDownloaderPrivate/Qt6QmlAssetDownloaderPrivateConfig.cmake
+
+  but it set Qt6QmlAssetDownloaderPrivate_FOUND to FALSE so package
+  "Qt6QmlAssetDownloaderPrivate" is considered to be NOT FOUND.  Reason given
+  by package:
+
+  Qt6QmlAssetDownloaderPrivate could not be found because dependency
+  Qt6TaskTree could not be found.
+
+  Configuring with --debug-find-pkg=Qt6TaskTree might reveal details why the
+  package was not found.
+
+   find_package search path values and other context for the last package that was not found:
+    CMAKE_MODULE_PATH: /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/platforms;/home/a/qgc-dev/qgroundcontrol/cmake;/home/a/qgc-dev/qgroundcontrol/cmake/find-modules;/home/a/qgc-dev/qgroundcontrol/cmake/install;/home/a/qgc-dev/qgroundcontrol/cmake/install/CPack;/home/a/qgc-dev/qgroundcontrol/cmake/modules;/home/a/qgc-dev/qgroundcontrol/cmake/platform;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/3rdparty/kwin;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;/home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/3rdparty/kwin
+    CMAKE_PREFIX_PATH: /home/a/Qt/6.11.1/gcc_64/lib/cmake;/home/a/Qt/6.11.1/gcc_64/lib/cmake
+    $ENV{CMAKE_PREFIX_PATH}: 
+    CMAKE_FIND_ROOT_PATH: /home/a/Qt/6.11.1/gcc_64;/home/a/Qt/6.11.1/gcc_64
+    _qt_additional_packages_prefix_paths: 
+    _qt_additional_host_packages_prefix_paths: 
+    _qt_cmake_dir: /home/a/Qt/6.11.1/gcc_64/lib/cmake
+    QT_HOST_PATH: 
+    Qt6HostInfo_DIR: 
+    Qt6_DIR: /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6
+    CMAKE_TOOLCHAIN_FILE: /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/qt.toolchain.cmake
+    CMAKE_FIND_ROOT_PATH_MODE_PACKAGE: 
+    CMAKE_SYSROOT: 
+    $ENV{PATH}: /home/a/qgc-dev/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Python310:/mnt/c/Python314/Scripts/:/mnt/c/Python314/:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/:/mnt/c/WINDOWS/System32/OpenSSH/:/mnt/c/Program Files/dotnet/:/mnt/c/Program Files (x86)/HP/HP Performance Advisor:/mnt/c/Program Files/nodejs/:/mnt/c/ProgramData/chocolatey/bin:/mnt/c/Program Files/Git/cmd:/mnt/c/Program Files/GitHub CLI/:/mnt/c/Program Files/MATLAB/R2024b/runtime/win64:/mnt/c/Program Files/MATLAB/R2024b/bin:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR:/mnt/c/Program Files/PuTTY/:/mnt/c/Program Files/Microsoft SQL Server/170/Tools/Binn/:/mnt/c/Program Files/Microsoft SQL Server/Client SDK/ODBC/170/Tools/Binn/:/mnt/c/Program Files (x86)/Windows Kits/10/Windows Performance Toolkit/:/mnt/c/Program Files/Go/bin:/mnt/c/Users/abhay/.cargo/bin:/mnt/c/msys64/ucrt64/bin:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Python313/Scripts/:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Python313/:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Python310/Scripts/:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Python310/:/mnt/c/Users/abhay/AppData/Local/Programs/Python/Launcher/:/mnt/c/Users/abhay/AppData/Local/Microsoft/WindowsApps:/mnt/c/Users/abhay/AppData/Roaming/npm:/mnt/c/Users/abhay/AppData/Local/Programs/Microsoft VS Code/bin:/mnt/c/Users/abhay/AppData/Local/Python/bin:/mnt/c/Users/abhay/AppData/Local/Programs/Ollama:/mnt/c/Users/abhay/.dotnet/tools:/mnt/c/Program Files (x86)/Nmap:/mnt/c/Users/abhay/go/bin:/mnt/c/Users/abhay/AppData/Local/Microsoft/WinGet/Links
+
+Call Stack (most recent call first):
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:142 (find_dependency)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Qml/QmlPlugins/Qt6QmlAssetDownloaderPrivatepluginDependencies.cmake:22 (_qt_internal_find_qt_dependencies)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Qml/QmlPlugins/Qt6QmlAssetDownloaderPrivatepluginConfig.cmake:40 (include)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/QtPublicPluginHelpers.cmake:638 (include)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Qml/Qt6QmlPlugins.cmake:6 (__qt_internal_include_qml_plugin_packages)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Qml/Qt6QmlConfig.cmake:199 (include)
+  /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:142 (find_dependency)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Quick/Qt6QuickDependencies.cmake:50 (_qt_internal_find_qt_dependencies)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Quick/Qt6QuickConfig.cmake:40 (include)
+  /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:142 (find_dependency)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Graphs/Qt6GraphsDependencies.cmake:50 (_qt_internal_find_qt_dependencies)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6Graphs/Qt6GraphsConfig.cmake:40 (include)
+  /home/a/Qt/6.11.1/gcc_64/lib/cmake/Qt6/Qt6Config.cmake:253 (find_package)
+  CMakeLists.txt:209 (find_package)
+
+
+-- Found XKB: /usr/lib/x86_64-linux-gnu/libxkbcommon.so (found suitable version "1.6.0", minimum required is "0.9.0") 
+-- Found Wayland_Client: /usr/lib/x86_64-linux-gnu/libwayland-client.so (found version "1.22.0") 
+-- Found Wayland_Server: /usr/lib/x86_64-linux-gnu/libwayland-server.so (found version "1.22.0") 
+-- Found Wayland_Cursor: /usr/lib/x86_64-linux-gnu/libwayland-cursor.so (found version "1.22.0") 
+-- Found Wayland_Egl: /usr/lib/x86_64-linux-gnu/libwayland-egl.so (found version "18.1.0") 
+-- Found Wayland: /usr/lib/x86_64-linux-gnu/libwayland-client.so;/usr/lib/x86_64-linux-gnu/libwayland-server.so;/usr/lib/x86_64-linux-gnu/libwayland-cursor.so;/usr/lib/x86_64-linux-gnu/libwayland-egl.so (found version "1.22.0")  
+-- Found WaylandScanner: /usr/bin/wayland-scanner  
+-- QGC: Using moccache for AUTOMOC (/home/a/Qt/6.11.1/gcc_64/libexec/moc)
+-- Performing Test QGC_HARDEN_CXX__fstack_protector_strong
+-- Performing Test QGC_HARDEN_CXX__fstack_protector_strong - Success
+-- Performing Test QGC_HARDEN_CXX__fstack_clash_protection
+-- Performing Test QGC_HARDEN_CXX__fstack_clash_protection - Success
+-- Performing Test QGC_HARDEN_CXX__fcf_protection_full
+-- Performing Test QGC_HARDEN_CXX__fcf_protection_full - Success
+-- Performing Test QGC_HARDEN_LD__Wl__z_relro
+-- Performing Test QGC_HARDEN_LD__Wl__z_relro - Success
+-- Performing Test QGC_HARDEN_LD__Wl__z_now
+-- Performing Test QGC_HARDEN_LD__Wl__z_now - Success
+-- Performing Test QGC_HARDEN_LD__Wl__z_noexecstack
+-- Performing Test QGC_HARDEN_LD__Wl__z_noexecstack - Success
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol__
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol__ - Success
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol_build___build
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol_build___build - Success
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol__cache_CPM____cpm
+-- Performing Test QGC_HARDEN_CXX__ffile_prefix_map__home_a_qgc_dev_qgroundcontrol__cache_CPM____cpm - Success
+-- QGC: Hardening — 8 compile flag(s), 3 link flag(s) (non-Debug configs)
+-- Found Valgrind: /usr/bin/valgrind (valgrind-3.22.0)
+-- Using Valgrind suppressions: /home/a/qgc-dev/qgroundcontrol/tools/debuggers/valgrind.supp
+-- QGC: Enabling warnings as errors for main source code
+-- QGC: Linux platform configuration applied (distro: ubuntu, family: debian)
+-- CPM: Adding package ArduPilotParams@ (main to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/ardupilotparams/7087)
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- APM: Found 38 parameter definition files
+-- APM: Excluded 19 parameter dirs by QGC_APM_PARAMS_EXCLUDE: AP_Periph-1.3;AP_Periph-1.4;AP_Periph-1.5;AP_Periph-1.6;AP_Periph-1.8;AP_Periph-1.9;AP_Periph-4.7;AP_Periph-4.8;Blimp-4.7;Blimp-4.8;Copter-3.5;Copter-3.6;Copter-3.7;Plane-3.10;Plane-3.8;Plane-3.9;Rover-3.4;Rover-3.5;Rover-3.6
+-- CPM: Adding package px4-gpsdrivers@0 (cd6f506afda9bd6e8e4645f094dcf5415f1f8be4 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/px4-gpsdrivers/0d45)
+-- CPM: Adding package ZLIB@1.3.2 (v1.3.2 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/zlib/d34c)
+-- CPM: Adding package LibLZMA@5.8.3 (v5.8.3 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/liblzma/37ee)
+-- Check if unaligned memory access should be used
+-- Check if unaligned memory access should be used - yes
+-- Found Intl: built in to C library  
+-- Found Gettext: /usr/bin/msgmerge (found version "0.21") 
+-- Checking how to detect the number of available CPU cores
+-- Checking how to detect the amount of physical memory
+-- liblzma support enabled
+-- CPM: Adding package zstd@1.5.7 (v1.5.7 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/zstd/dfd2)
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- ZSTD VERSION: 1.5.7
+-- CMAKE_INSTALL_PREFIX: /home/a/qgc-dev/qgroundcontrol/build/AppDir/usr
+-- CMAKE_INSTALL_LIBDIR: lib
+-- ZSTD_LEGACY_SUPPORT defined!
+-- ZSTD_MULTITHREAD_SUPPORT is disabled
+-- Zstandard support enabled
+-- CPM: Adding package LibArchive@3.8.8 (v3.8.8 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/libarchive/8a50)
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Checking for one of the modules 'libzstd'
+-- Checking _FILE_OFFSET_BITS for large files
+-- Checking _FILE_OFFSET_BITS for large files - not needed
+-- Checking support for ARCHIVE_CRYPTO_MD5_LIBC
+-- Checking support for ARCHIVE_CRYPTO_MD5_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_RMD160_LIBC
+-- Checking support for ARCHIVE_CRYPTO_RMD160_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA1_LIBC
+-- Checking support for ARCHIVE_CRYPTO_SHA1_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC2
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC2 -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC2
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC2 -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC2
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC2 -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC3
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBC3 -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC3
+-- Checking support for ARCHIVE_CRYPTO_SHA384_LIBC3 -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC3
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBC3 -- not found
+-- Checking support for ARCHIVE_CRYPTO_MD5_LIBMD
+-- Checking support for ARCHIVE_CRYPTO_MD5_LIBMD -- not found
+-- Checking support for ARCHIVE_CRYPTO_RMD160_LIBMD
+-- Checking support for ARCHIVE_CRYPTO_RMD160_LIBMD -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA1_LIBMD
+-- Checking support for ARCHIVE_CRYPTO_SHA1_LIBMD -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBMD
+-- Checking support for ARCHIVE_CRYPTO_SHA256_LIBMD -- not found
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBMD
+-- Checking support for ARCHIVE_CRYPTO_SHA512_LIBMD -- not found
+-- libarchive support enabled
+-- CPM: Adding package geographiclib@2.7 (r2.7 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/geographiclib/52d1)
+-- CPM: Adding package Shapelib@1.6.3 (v1.6.3 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/shapelib/ef32)
+-- CMake version = 3.28.3
+-- CMAKE_SYSTEM_NAME = Linux
+-- CMAKE_INSTALL_LIBDIR lib
+-- CPM: Adding package libexif@0.6.26 (v0.6.26 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/libexif/4d0f)
+-- CPM: Adding package ulog_cpp@1.0.1 (v1.0.1 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/ulog_cpp/ca6d)
+-- CPM: Adding package valijson@1.1.0 (v1.1.0 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/valijson/008b)
+-- CPM: Adding package SDL3@3.4.2 (release-3.4.2 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/sdl3/43a6)
+-- Detecting Target CPU Architecture
+-- Detecting Target CPU Architecture - X64
+-- Linker identification: GNUlike
+-- Performing Test HAVE_WL_VERSION_SCRIPT
+-- Performing Test HAVE_WL_VERSION_SCRIPT - Success
+-- dynamic libudev -> libudev.so.1
+-- Checking for one of the modules 'liburing-ffi'
+-- Checking for module 'libusb-1.0>=1.0.16'
+--   Found libusb-1.0, version 1.0.27
+-- Found LibUSB: /usr/lib/x86_64-linux-gnu/libusb-1.0.so (found version "1.0.27") 
+-- 
+-- SDL3 was configured with the following options:
+-- 
+-- Platform: Linux-6.6.87.2-microsoft-standard-WSL2
+-- 64-bit:   TRUE
+-- Compiler: /usr/bin/cc
+-- Revision: SDL-3.4.2-release-3.4.2
+-- Vendor:   
+-- 
+-- Subsystems:
+--   Audio:    OFF
+--   Video:    OFF
+--   GPU:      OFF
+--   Render:   OFF
+--   Camera:   OFF
+--   Joystick: ON
+--   Haptic:   ON
+--   Hidapi:   ON
+--   Power:    ON
+--   Sensor:   ON
+--   Dialog:   OFF
+--   Tray:     ON
+-- 
+-- Options:
+--   SDL_ALSA                    (Wanted: OFF): OFF
+--   SDL_ALSA_SHARED             (Wanted: OFF): OFF
+--   SDL_ALTIVEC                 (Wanted: OFF): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): ON
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_AVX                     (Wanted: ON): ON
+--   SDL_AVX2                    (Wanted: ON): ON
+--   SDL_AVX512F                 (Wanted: ON): ON
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: ON): ON
+--   SDL_CLANG_TIDY              (Wanted: OFF): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: ON): ON
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: OFF): OFF
+--   SDL_DEPS_SHARED             (Wanted: ON): OFF
+--   SDL_DIRECTX                 (Wanted: OFF): OFF
+--   SDL_DISKAUDIO               (Wanted: OFF): OFF
+--   SDL_DLOPEN_NOTES            (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: OFF): OFF
+--   SDL_DUMMYCAMERA             (Wanted: OFF): OFF
+--   SDL_DUMMYVIDEO              (Wanted: OFF): OFF
+--   SDL_EXAMPLES                (Wanted: OFF): OFF
+--   SDL_EXAMPLES_LINK_SHARED    (Wanted: OFF): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FRIBIDI                 (Wanted: OFF): OFF
+--   SDL_FRIBIDI_SHARED          (Wanted: OFF): OFF
+--   SDL_GCC_ATOMICS             (Wanted: ON): ON
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB_SHARED    (Wanted: ON): ON
+--   SDL_IBUS                    (Wanted: OFF): OFF
+--   SDL_INSTALL                 (Wanted: OFF): OFF
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: OFF): OFF
+--   SDL_JACK_SHARED             (Wanted: OFF): OFF
+--   SDL_KMSDRM                  (Wanted: OFF): OFF
+--   SDL_KMSDRM_SHARED           (Wanted: OFF): OFF
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: ON): ON
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBTHAI                 (Wanted: OFF): OFF
+--   SDL_LIBTHAI_SHARED          (Wanted: OFF): OFF
+--   SDL_LIBUDEV                 (Wanted: ON): ON
+--   SDL_LIBURING                (Wanted: ON): OFF
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: OFF): OFF
+--   SDL_OFFSCREEN               (Wanted: ON): OFF
+--   SDL_OPENGL                  (Wanted: OFF): OFF
+--   SDL_OPENGLES                (Wanted: OFF): OFF
+--   SDL_OPENVR                  (Wanted: OFF): OFF
+--   SDL_OSS                     (Wanted: OFF): OFF
+--   SDL_PIPEWIRE                (Wanted: ON): OFF
+--   SDL_PIPEWIRE_SHARED         (Wanted: ON): OFF
+--   SDL_PTHREADS                (Wanted: ON): ON
+--   SDL_PTHREADS_SEM            (Wanted: ON): ON
+--   SDL_PULSEAUDIO              (Wanted: OFF): OFF
+--   SDL_PULSEAUDIO_SHARED       (Wanted: OFF): OFF
+--   SDL_RENDER_D3D              (Wanted: OFF): OFF
+--   SDL_RENDER_D3D11            (Wanted: OFF): OFF
+--   SDL_RENDER_D3D12            (Wanted: OFF): OFF
+--   SDL_RENDER_GPU              (Wanted: OFF): OFF
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RENDER_VULKAN           (Wanted: OFF): OFF
+--   SDL_ROCKCHIP                (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: ON): OFF
+--   SDL_RPI                     (Wanted: OFF): OFF
+--   SDL_SNDIO                   (Wanted: OFF): OFF
+--   SDL_SNDIO_SHARED            (Wanted: OFF): OFF
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSE4_1                  (Wanted: ON): ON
+--   SDL_SSE4_2                  (Wanted: ON): ON
+--   SDL_SYSTEM_ICONV            (Wanted: ON): ON
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_TESTS_LINK_SHARED       (Wanted: OFF): OFF
+--   SDL_UNINSTALL               (Wanted: OFF): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: OFF): OFF
+--   SDL_VULKAN                  (Wanted: OFF): OFF
+--   SDL_WASAPI                  (Wanted: OFF): OFF
+--   SDL_WAYLAND                 (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR        (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: OFF): OFF
+--   SDL_WAYLAND_SHARED          (Wanted: OFF): OFF
+--   SDL_X11                     (Wanted: OFF): OFF
+--   SDL_X11_SHARED              (Wanted: OFF): OFF
+--   SDL_X11_XCURSOR             (Wanted: OFF): OFF
+--   SDL_X11_XDBE                (Wanted: OFF): OFF
+--   SDL_X11_XFIXES              (Wanted: OFF): OFF
+--   SDL_X11_XINPUT              (Wanted: OFF): OFF
+--   SDL_X11_XRANDR              (Wanted: OFF): OFF
+--   SDL_X11_XSCRNSAVER          (Wanted: OFF): OFF
+--   SDL_X11_XSHAPE              (Wanted: OFF): OFF
+--   SDL_X11_XSYNC               (Wanted: OFF): OFF
+--   SDL_X11_XTEST               (Wanted: OFF): OFF
+--   SDL_XINPUT                  (Wanted: OFF): OFF
+-- 
+--  Build Shared Library: OFF
+--  Build Static Library: ON
+-- 
+-- Enabled backends:
+--   Video drivers: dummy
+--   Render drivers: 
+--   GPU drivers: disabled
+--   Audio drivers: dummy
+--   Joystick drivers: hidapi linux virtual
+--   Camera drivers: dummy
+-- 
+-- If something was not detected, although the libraries
+-- were installed, then make sure you have set the
+-- CMAKE_C_FLAGS and CMAKE_PREFIX_PATH CMake variables correctly.
+-- 
+-- CPM: Adding package sdl_gamecontrollerdb@0 (513c72e34569e0f471dde7aa26eecb23946c3ef7 to /home/a/qgc-dev/qgroundcontrol/.cache/CPM/sdl_gamecontrollerdb/c7cb)

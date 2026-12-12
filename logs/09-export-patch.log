@@ -1,0 +1,22 @@
+### 2026-12-12T05:08:28+00:00 running: bash /mnt/d/qgc/scripts/09-export-patch.sh
+patch : /mnt/d/qgc/patches/0001-feat-FlyView-flight-health-strip.patch (1439 lines)
+files :
+  src/AppSettings/pages/FlyView.SettingsUI.json
+  src/FlyView/CMakeLists.txt
+  src/FlyView/FlightHealthAlertBanner.qml
+  src/FlyView/FlightHealthStrip.qml
+  src/FlyView/FlightHealthStripItem.qml
+  src/FlyView/FlyViewWidgetLayer.qml
+  src/Settings/FlyView.SettingsGroup.json
+  src/Settings/FlyViewSettings.cc
+  src/Settings/FlyViewSettings.h
+  src/Vehicle/FactGroups/CMakeLists.txt
+  src/Vehicle/FactGroups/FlightHealthFact.json
+  src/Vehicle/FactGroups/FlightHealthFactGroup.cc
+  src/Vehicle/FactGroups/FlightHealthFactGroup.h
+  src/Vehicle/Vehicle.cc
+  src/Vehicle/Vehicle.h
+  test/Vehicle/CMakeLists.txt
+  test/Vehicle/FlightHealthFactGroupTest.cc
+  test/Vehicle/FlightHealthFactGroupTest.h
+### 2026-12-12T05:08:31+00:00 exit status: 0

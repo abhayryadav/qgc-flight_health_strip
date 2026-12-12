@@ -1,0 +1,54 @@
+{
+    "version":      1,
+    "fileType":     "FactMetaData",
+    "QGC.MetaData.Facts":
+[
+{
+    "name":         "batteryStatus",
+    "shortDesc":    "Battery Health",
+    "type":         "uint8",
+    "enumStrings":  "Unknown,OK,Warning,Critical",
+    "enumValues":   "0,1,2,3"
+},
+{
+    "name":         "gpsStatus",
+    "shortDesc":    "GPS Health",
+    "type":         "uint8",
+    "enumStrings":  "Unknown,OK,Warning,Critical",
+    "enumValues":   "0,1,2,3"
+},
+{
+    "name":         "linkStatus",
+    "shortDesc":    "Link Health",
+    "type":         "uint8",
+    "enumStrings":  "Unknown,OK,Warning,Critical",
+    "enumValues":   "0,1,2,3"
+},
+{
+    "name":         "overallStatus",
+    "shortDesc":    "Flight Health",
+    "type":         "uint8",
+    "enumStrings":  "Unknown,OK,Warning,Critical",
+    "enumValues":   "0,1,2,3"
+},
+{
+    "name":             "batteryPercent",
+    "shortDesc":        "Battery Remaining (lowest)",
+    "type":             "double",
+    "decimalPlaces":    0,
+    "units":            "%"
+},
+{
+    "name":         "gpsSatellites",
+    "shortDesc":    "GPS Satellites",
+    "type":         "uint32"
+},
+{
+    "name":             "linkLossPercent",
+    "shortDesc":        "Link Packet Loss (5 s)",
+    "type":             "double",
+    "decimalPlaces":    0,
+    "units":            "%"
+}
+]
+}

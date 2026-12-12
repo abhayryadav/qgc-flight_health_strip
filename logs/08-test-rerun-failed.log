@@ -1,0 +1,206 @@
+### 2026-12-12T05:14:06+00:00 running: bash /mnt/d/qgc/scripts/08-run-tests.sh --rerun-failed -j 1
+ctest --output-on-failure --timeout 300 --rerun-failed -j 1
+Test project /home/a/qgc-dev/qgroundcontrol/build
+    Start  44: BluetoothWorkerTest
+1/7 Test  #44: BluetoothWorkerTest ..............***Failed  Error regular expression found in output. Regex=[FAIL!]  0.44 sec
+QML debugging is enabled. Only use this in a safe environment.
+API.QGCApplication: Qt lib localization for "C" is not present
+API.QGCApplication: Error loading source localization for "C"
+API.QGCApplication: Error loading json localization for "C"
+     0.025 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or later - qt.multimedia.ffmpeg - (unknown:0)
+********* Start testing of BluetoothWorkerTest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 11.5.0 20240719 (Red Hat 11.5.0-11)), ubuntu 24.04
+PASS   : BluetoothWorkerTest::initTestCase()
+QWARN  : BluetoothWorkerTest::_testFactoryCreatesClassicWorker()      0.076 Warning: Cannot find a compatible running Bluez. Please check the Bluez installation. QtBluetooth requires at least BlueZ version 5. - default - (unknown:0)
+PASS   : BluetoothWorkerTest::_testFactoryCreatesClassicWorker()
+PASS   : BluetoothWorkerTest::_testFactoryCreatesBleWorker()
+PASS   : BluetoothWorkerTest::_testInitialState()
+QWARN  : BluetoothWorkerTest::_testWriteEmptyDataEmitsNothing()      0.078 Warning: Write called with empty data - Comms.Bluetooth.BluetoothWorker - (BluetoothWorker::writeData:96)
+PASS   : BluetoothWorkerTest::_testWriteEmptyDataEmitsNothing()
+PASS   : BluetoothWorkerTest::_testWriteWhileDisconnectedEmitsError()
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.079 Warning: HCI icotl HCIGETCONNLIST: "No such device" - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.079 Warning: Cannot determine bluetoothd version and required Bluetooth HCI ioctols - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.079 Warning: Disabling Qt Bluetooth LE feature - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.081 Warning: Cannot find hci dev for "00:00:00:00:00:00" - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.081 Warning: connectToDevice() LE controller has invalid adapter - qt.bluetooth - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.081 Warning: BLE Controller error: QLowEnergyController::InvalidBluetoothAdapterError "Cannot find local adapter" - Comms.Bluetooth.BluetoothBleWorker - (BluetoothBleWorker::_onControllerErrorOccurred:350)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.081 Warning: connectToDevice() LE controller has invalid adapter - qt.bluetooth - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testConnectWhileConnectedWarns()      0.081 Warning: BLE Controller error: QLowEnergyController::InvalidBluetoothAdapterError "Cannot find local adapter" - Comms.Bluetooth.BluetoothBleWorker - (BluetoothBleWorker::_onControllerErrorOccurred:350)
+FAIL!  : BluetoothWorkerTest::_testConnectWhileConnectedWarns() Unexpected log messages (strict mode):
+  [warning][qt.bluetooth.bluez] HCI icotl HCIGETCONNLIST: "No such device"
+  [warning][qt.bluetooth.bluez] Cannot find hci dev for "00:00:00:00:00:00"
+
+   Loc: [/home/a/qgc-dev/qgroundcontrol/test/UnitTestFramework/UnitTest.cc(942)]
+QINFO  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.083 Missing CAP_NET_ADMIN permission. Cannot determine whether a found address is of random or public type. - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.083 Warning: Cannot find Bluez 5 adapter for device search false - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.084 Warning: Socket error: QBluetoothSocket::SocketError::ServiceNotFoundError "Service cannot be found" - Comms.Bluetooth.BluetoothClassicWorker - (BluetoothClassicWorker::_onSocketErrorOccurred:178)
+QWARN  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.085 Warning: Cannot find Bluez 5 adapter for device search false - qt.bluetooth.bluez - (unknown:0)
+QWARN  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.086 Warning: "Cannot find valid Bluetooth adapter." - Comms.Bluetooth.BluetoothClassicWorker - (BluetoothClassicWorker::_onClassicServiceDiscoveryError:275)
+QWARN  : BluetoothWorkerTest::_testDisconnectResetsReconnectState()      0.086 Warning: No suitable classic service found - Comms.Bluetooth.BluetoothClassicWorker - (BluetoothClassicWorker::_onClassicServiceDiscoveryFinished:247)
+PASS   : BluetoothWorkerTest::_testDisconnectResetsReconnectState()
+QWARN  : BluetoothWorkerTest::_testClassicDiscoveryTimerStopsOnFinished()      0.087 Warning: No suitable classic service found - Comms.Bluetooth.BluetoothClassicWorker - (BluetoothClassicWorker::_onClassicServiceDiscoveryFinished:247)
+PASS   : BluetoothWorkerTest::_testClassicDiscoveryTimerStopsOnFinished()
+PASS   : BluetoothWorkerTest::_testClassicDiscoveryTimerStopsOnCanceled()
+QWARN  : BluetoothWorkerTest::_testClassicDiscoveryTimerStopsOnError()      0.088 Warning: "Service discovery error: 100" - Comms.Bluetooth.BluetoothClassicWorker - (BluetoothClassicWorker::_onClassicServiceDiscoveryError:275)
+PASS   : BluetoothWorkerTest::_testClassicDiscoveryTimerStopsOnError()
+PASS   : BluetoothWorkerTest::_testDestroyClassicWorker()
+QWARN  : BluetoothWorkerTest::_testDestroyBleWorker()      0.090 Warning: Cannot find hci dev for "00:00:00:00:00:00" - qt.bluetooth.bluez - (unknown:0)
+FAIL!  : BluetoothWorkerTest::_testDestroyBleWorker() Unexpected log messages (strict mode):
+  [warning][qt.bluetooth.bluez] Cannot find hci dev for "00:00:00:00:00:00"
+
+   Loc: [/home/a/qgc-dev/qgroundcontrol/test/UnitTestFramework/UnitTest.cc(942)]
+PASS   : BluetoothWorkerTest::cleanupTestCase()
+Totals: 12 passed, 2 failed, 0 skipped, 0 blacklisted, 57ms
+********* Finished testing of BluetoothWorkerTest *********
+     0.091 Warning: ╭─────────────────────────────────────────────────────────────╮ - Test.UnitTest - (UnitTest::run:645)
+     0.091 Warning: │ FAILED: "BluetoothWorkerTest" - Test.UnitTest - (UnitTest::run:646)
+     0.091 Warning: ╰─────────────────────────────────────────────────────────────╯ - Test.UnitTest - (UnitTest::run:647)
+     0.091 Warning:   Failed:  1 - Test.UnitTest - (UnitTest::run:680)
+     0.091 Warning: Failed tests: - Test.UnitTest - (UnitTest::run:689)
+     0.091 Warning:   • "BluetoothWorkerTest" - Test.UnitTest - (UnitTest::run:691)
+     0.091 Warning: 2 TESTS FAILED! - Test.UnitTestList - (QGCUnitTest::runTests:67)
+     0.276 Warning: 2 test(s) failed (ran in 243 ms) - Test.UnitTestList - (QGCUnitTest::handleTestOptions:241)
+
+    Start 105: SurveyComplexItemTest
+2/7 Test #105: SurveyComplexItemTest ............***Timeout  60.13 sec
+QML debugging is enabled. Only use this in a safe environment.
+API.QGCApplication: Qt lib localization for "C" is not present
+API.QGCApplication: Error loading source localization for "C"
+API.QGCApplication: Error loading json localization for "C"
+     0.084 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or later - qt.multimedia.ffmpeg - (unknown:0)
+********* Start testing of SurveyComplexItemTest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 11.5.0 20240719 (Red Hat 11.5.0-11)), ubuntu 24.04
+PASS   : SurveyComplexItemTest::initTestCase()
+PASS   : SurveyComplexItemTest::_testDirty()
+PASS   : SurveyComplexItemTest::_testGridAngle()
+
+    Start 218: RequestMessageTest
+3/7 Test #218: RequestMessageTest ...............   Passed    5.48 sec
+    Start 232: APMVehicleConfigUITest
+4/7 Test #232: APMVehicleConfigUITest ...........***Failed  Error regular expression found in output. Regex=[FAIL!] 41.99 sec
+QML debugging is enabled. Only use this in a safe environment.
+API.QGCApplication: Qt lib localization for "C" is not present
+API.QGCApplication: Error loading source localization for "C"
+API.QGCApplication: Error loading json localization for "C"
+     0.054 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or later - qt.multimedia.ffmpeg - (unknown:0)
+********* Start testing of APMVehicleConfigUITest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 11.5.0 20240719 (Red Hat 11.5.0-11)), ubuntu 24.04
+PASS   : APMVehicleConfigUITest::initTestCase()
+QWARN  : APMVehicleConfigUITest::_testArduCopter()      0.679 Warning: Member enabled of the object QQuickPinchArea overrides a member of the base object. Consider renaming it or adding final or override specifier - qt.qml.propertyCache.append - (unknown:0)
+QWARN  : APMVehicleConfigUITest::_testArduCopter()      1.809 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMVehicleConfigUITest::_testArduCopter()      1.809 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QDEBUG : APMVehicleConfigUITest::_testArduCopter()      2.658 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduCopter()      4.160 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduCopter()     10.397 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QWARN  : APMVehicleConfigUITest::_testArduCopter()     10.405 Warning: Qt lib localization for "C" is not present - API.QGCApplication - (QGCApplication::setLanguage:205)
+QWARN  : APMVehicleConfigUITest::_testArduCopter()     10.405 Warning: Error loading source localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:210)
+QWARN  : APMVehicleConfigUITest::_testArduCopter()     10.406 Warning: Error loading json localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:215)
+PASS   : APMVehicleConfigUITest::_testArduCopter()
+QWARN  : APMVehicleConfigUITest::_testArduPlane()     11.636 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMVehicleConfigUITest::_testArduPlane()     11.636 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QDEBUG : APMVehicleConfigUITest::_testArduPlane()     12.392 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduPlane()     18.485 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduPlane()     27.845 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QWARN  : APMVehicleConfigUITest::_testArduPlane()     27.853 Warning: Qt lib localization for "C" is not present - API.QGCApplication - (QGCApplication::setLanguage:205)
+QWARN  : APMVehicleConfigUITest::_testArduPlane()     27.853 Warning: Error loading source localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:210)
+QWARN  : APMVehicleConfigUITest::_testArduPlane()     27.853 Warning: Error loading json localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:215)
+PASS   : APMVehicleConfigUITest::_testArduPlane()
+SKIP   : APMVehicleConfigUITest::_testArduSub() ArduSub Tuning page has parameter mismatches with MockLink – skipping pending fix
+   Loc: [/home/a/qgc-dev/qgroundcontrol/test/QmlUITests/APMVehicleConfigUITest.cc(73)]
+QWARN  : APMVehicleConfigUITest::_testArduRover()     28.985 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     28.985 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     29.793 Warning: "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL" - Vehicle.MavCommandQueue - (MavCommandQueue::_sendFromList:358)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     29.793 Warning: "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL" - Vehicle.MavCommandQueue - (MavCommandQueue::_sendFromList:358)
+QDEBUG : APMVehicleConfigUITest::_testArduRover()     30.110 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduRover()     34.240 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMVehicleConfigUITest::_testArduRover()     41.443 showAppMessage: "QGroundControl_unittest_APMVehicleConfigUITest" - "Restart application for changes to take effect." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     41.452 Warning: Qt lib localization for "C" is not present - API.QGCApplication - (QGCApplication::setLanguage:205)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     41.452 Warning: Error loading source localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:210)
+QWARN  : APMVehicleConfigUITest::_testArduRover()     41.452 Warning: Error loading json localization for "C" - API.QGCApplication - (QGCApplication::setLanguage:215)
+FAIL!  : APMVehicleConfigUITest::_testArduRover() Unexpected log messages (strict mode):
+  [warning][Vehicle.MavCommandQueue] "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL"
+  [warning][Vehicle.MavCommandQueue] "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL"
+
+   Loc: [/home/a/qgc-dev/qgroundcontrol/test/UnitTestFramework/UnitTest.cc(942)]
+PASS   : APMVehicleConfigUITest::cleanupTestCase()
+Totals: 4 passed, 1 failed, 1 skipped, 0 blacklisted, 41731ms
+********* Finished testing of APMVehicleConfigUITest *********
+    41.793 Warning: ╭─────────────────────────────────────────────────────────────╮ - Test.UnitTest - (UnitTest::run:645)
+    41.793 Warning: │ FAILED: "APMVehicleConfigUITest" - Test.UnitTest - (UnitTest::run:646)
+    41.793 Warning: ╰─────────────────────────────────────────────────────────────╯ - Test.UnitTest - (UnitTest::run:647)
+    41.793 Warning:   Failed:  1 - Test.UnitTest - (UnitTest::run:680)
+    41.793 Warning: Failed tests: - Test.UnitTest - (UnitTest::run:689)
+    41.793 Warning:   • "APMVehicleConfigUITest" - Test.UnitTest - (UnitTest::run:691)
+    41.793 Warning: 1 TESTS FAILED! - Test.UnitTestList - (QGCUnitTest::runTests:67)
+    41.794 Warning: 1 test(s) failed (ran in 41731 ms) - Test.UnitTestList - (QGCUnitTest::handleTestOptions:241)
+
+    Start 233: ToolbarIndicatorUITest
+5/7 Test #233: ToolbarIndicatorUITest ...........   Passed    6.42 sec
+    Start 237: APMSensorsCalibrationUITest
+6/7 Test #237: APMSensorsCalibrationUITest ......***Failed  Error regular expression found in output. Regex=[FAIL!] 24.27 sec
+QML debugging is enabled. Only use this in a safe environment.
+API.QGCApplication: Qt lib localization for "C" is not present
+API.QGCApplication: Error loading source localization for "C"
+API.QGCApplication: Error loading json localization for "C"
+     0.080 Using Qt multimedia with FFmpeg version 7.1.3 LGPL version 2.1 or later - qt.multimedia.ffmpeg - (unknown:0)
+********* Start testing of APMSensorsCalibrationUITest *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 11.5.0 20240719 (Red Hat 11.5.0-11)), ubuntu 24.04
+PASS   : APMSensorsCalibrationUITest::initTestCase()
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibration()      0.585 Warning: Member enabled of the object QQuickPinchArea overrides a member of the base object. Consider renaming it or adding final or override specifier - qt.qml.propertyCache.append - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibration()      1.365 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibration()      1.365 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+PASS   : APMSensorsCalibrationUITest::_testCompassCalibration()
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationCancel()      7.678 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationCancel()      7.678 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+PASS   : APMSensorsCalibrationUITest::_testCompassCalibrationCancel()
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationIgnoresStaleFailedReports()     11.065 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationIgnoresStaleFailedReports()     11.065 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationIgnoresStaleFailedReports()     11.809 Warning: "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL" - Vehicle.MavCommandQueue - (MavCommandQueue::_sendFromList:358)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationIgnoresStaleFailedReports()     11.809 Warning: "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL" - Vehicle.MavCommandQueue - (MavCommandQueue::_sendFromList:358)
+FAIL!  : APMSensorsCalibrationUITest::_testCompassCalibrationIgnoresStaleFailedReports() Unexpected log messages (strict mode):
+  [warning][Vehicle.MavCommandQueue] "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL"
+  [warning][Vehicle.MavCommandQueue] "Giving up sending command after max retries: MAV_CMD_SET_MESSAGE_INTERVAL"
+
+   Loc: [/home/a/qgc-dev/qgroundcontrol/test/UnitTestFramework/UnitTest.cc(942)]
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationStartRejected()     17.319 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testCompassCalibrationStartRejected()     17.319 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QDEBUG : APMSensorsCalibrationUITest::_testCompassCalibrationStartRejected()     19.449 showAppMessage: "QGroundControl_unittest_APMSensorsCalibrationUITest" - "MAV_CMD(42424) (MAV_CMD(42424)) command failed" - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+QDEBUG : APMSensorsCalibrationUITest::_testCompassCalibrationStartRejected()     19.454 showAppMessage: "QGroundControl_unittest_APMSensorsCalibrationUITest" - "Calibration failed. Calibration log will be displayed." - API.QGCApplication.AppMessage - (QGCApplication::showAppMessage:438)
+PASS   : APMSensorsCalibrationUITest::_testCompassCalibrationStartRejected()
+QWARN  : APMSensorsCalibrationUITest::_testAccelCalibration()     21.428 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+QWARN  : APMSensorsCalibrationUITest::_testAccelCalibration()     21.428 Warning: This plugin does not support propagateSizeHints() - default - (unknown:0)
+PASS   : APMSensorsCalibrationUITest::_testAccelCalibration()
+PASS   : APMSensorsCalibrationUITest::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 23800ms
+********* Finished testing of APMSensorsCalibrationUITest *********
+    23.887 Warning: ╭─────────────────────────────────────────────────────────────╮ - Test.UnitTest - (UnitTest::run:645)
+    23.887 Warning: │ FAILED: "APMSensorsCalibrationUITest" - Test.UnitTest - (UnitTest::run:646)
+    23.887 Warning: ╰─────────────────────────────────────────────────────────────╯ - Test.UnitTest - (UnitTest::run:647)
+    23.887 Warning:   Failed:  1 - Test.UnitTest - (UnitTest::run:680)
+    23.887 Warning: Failed tests: - Test.UnitTest - (UnitTest::run:689)
+    23.887 Warning:   • "APMSensorsCalibrationUITest" - Test.UnitTest - (UnitTest::run:691)
+    23.887 Warning: 1 TESTS FAILED! - Test.UnitTestList - (QGCUnitTest::runTests:67)
+    23.887 Warning: 1 test(s) failed (ran in 23801 ms) - Test.UnitTestList - (QGCUnitTest::handleTestOptions:241)
+
+    Start 238: APMFreshFlashUITest
+7/7 Test #238: APMFreshFlashUITest ..............   Passed    7.21 sec
+
+43% tests passed, 4 tests failed out of 7
+
+Label Time Summary:
+Comms             =   0.44 sec*proc (1 test)
+Integration       =  85.37 sec*proc (5 tests)
+MissionManager    =  60.13 sec*proc (1 test)
+NoSanitizer       =  79.89 sec*proc (4 tests)
+Unit              =  60.57 sec*proc (2 tests)
+Vehicle           =   5.48 sec*proc (1 test)
+
+Total Test time (real) = 145.97 sec
+
+The following tests FAILED:
+	 44 - BluetoothWorkerTest (Failed)
+	105 - SurveyComplexItemTest (Timeout)
+	232 - APMVehicleConfigUITest (Failed)
+	237 - APMSensorsCalibrationUITest (Failed)
+Errors while running CTest
+### 2026-12-12T05:16:28+00:00 exit status: 8

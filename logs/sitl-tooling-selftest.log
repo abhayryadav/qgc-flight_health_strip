@@ -1,0 +1,64 @@
+### 2026-12-12T04:59:00+00:00 running: bash /mnt/d/qgc/scripts/tests/sitl-tooling-selftest.sh
+sitl: running (pid 54873)
+proxy: running (pid 54872)
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+Loaded defaults from /home/a/qgc-dev/ardupilot/Tools/autotest/default_params/copter.parm
+$ fault_inject.py status
+04:59:17  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:18  battery=100%  gps: fix_type=6 satellites=10  link drop=0%
+$ fault_inject.py battery 25
+04:59:19  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:19  battery remaining set to 25%
+$ fault_inject.py status
+04:59:21  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:21  battery=25%  gps: fix_type=6 satellites=10  link drop=0%
+$ fault_inject.py battery 10
+04:59:22  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:22  battery remaining set to 10%
+$ fault_inject.py status
+04:59:24  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:25  battery=10%  gps: fix_type=6 satellites=10  link drop=0%
+$ fault_inject.py gps-sats 6
+04:59:25  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:25  param SIM_GPS1_NUMSATS = 6
+$ fault_inject.py status
+04:59:29  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:29  battery=10%  gps: fix_type=6 satellites=6  link drop=0%
+$ fault_inject.py gps-off
+04:59:30  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:30  param SIM_GPS1_ENABLE = 0
+$ fault_inject.py status
+04:59:35  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:35  battery=10%  gps: fix_type=1 satellites=3  link drop=0%
+$ fault_inject.py gps-on
+04:59:36  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:36  param SIM_GPS1_ENABLE = 1
+$ fault_inject.py gps-sats 10
+04:59:36  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:36  param SIM_GPS1_NUMSATS = 10
+$ fault_inject.py status
+04:59:45  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:45  battery=10%  gps: fix_type=6 satellites=10  link drop=0%
+$ fault_inject.py link-drop 40
+04:59:45  link drop = 40%
+40
+$ fault_inject.py reset
+04:59:46  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:46  link drop = 0%
+04:59:46  param SIM_GPS1_ENABLE = 1
+04:59:46  param SIM_GPS1_NUMSATS = 10
+04:59:46  battery remaining set to 100%
+$ fault_inject.py status
+04:59:49  connected to SITL sysid=1 via tcp:127.0.0.1:5762
+04:59:49  battery=100%  gps: fix_type=6 satellites=10  link drop=0%
+--- proxy log
+[proxy] SITL -> 127.0.0.1:14560  <->  QGC ('127.0.0.1', 14550)  control=/tmp/qgc_link_drop
+[proxy] last 10 s: forwarded=18 dropped=0 drop=0%
+[proxy] last 10 s: forwarded=13 dropped=0 drop=0%
+[proxy] last 10 s: forwarded=11 dropped=0 drop=0%
+[proxy] last 10 s: forwarded=12 dropped=0 drop=0%
+[proxy] drop now 40%
+[proxy] drop now 0%
+stopped
+### 2026-12-12T04:59:49+00:00 exit status: 0

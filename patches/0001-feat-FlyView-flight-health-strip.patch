@@ -1,0 +1,1439 @@
+diff --git a/src/AppSettings/pages/FlyView.SettingsUI.json b/src/AppSettings/pages/FlyView.SettingsUI.json
+index 2157f4698..fe6b4d976 100644
+--- a/src/AppSettings/pages/FlyView.SettingsUI.json
++++ b/src/AppSettings/pages/FlyView.SettingsUI.json
+@@ -4,7 +4,8 @@
+     "bindings": {
+         "hasChecklist": "QGroundControl.corePlugin.options.preFlightChecklistUrl.toString().length",
+         "useChecklistValue": "QGroundControl.settingsManager.appSettings.useChecklist.value",
+-        "virtualJoystickOn": "QGroundControl.settingsManager.appSettings.virtualJoystick.rawValue"
++        "virtualJoystickOn": "QGroundControl.settingsManager.appSettings.virtualJoystick.rawValue",
++        "healthStripOn": "QGroundControl.settingsManager.flyViewSettings.showFlightHealthStrip.rawValue"
+     },
+     "groups": [
+         {
+@@ -40,6 +41,39 @@
+                 }
+             ]
+         },
++        {
++            "heading": "Flight Health Strip",
++            "keywords": ["health", "battery", "gps", "satellites", "link", "packet loss", "alert"],
++            "controls": [
++                {
++                    "setting": "flyViewSettings.showFlightHealthStrip"
++                },
++                {
++                    "setting": "flyViewSettings.healthBatteryWarningPercent",
++                    "enableWhen": "healthStripOn"
++                },
++                {
++                    "setting": "flyViewSettings.healthBatteryCriticalPercent",
++                    "enableWhen": "healthStripOn"
++                },
++                {
++                    "setting": "flyViewSettings.healthGpsWarningSatellites",
++                    "enableWhen": "healthStripOn"
++                },
++                {
++                    "setting": "flyViewSettings.healthGpsCriticalSatellites",
++                    "enableWhen": "healthStripOn"
++                },
++                {
++                    "setting": "flyViewSettings.healthLinkWarningLossPercent",
++                    "enableWhen": "healthStripOn"
++                },
++                {
++                    "setting": "flyViewSettings.healthLinkWarningSilence",
++                    "enableWhen": "healthStripOn"
++                }
++            ]
++        },
+         {
+             "heading": "Guided Commands",
+             "keywords": ["altitude", "guided", "minimum", "maximum", "goto", "go to", "loiter radius", "confirmation"],
+diff --git a/src/FlyView/CMakeLists.txt b/src/FlyView/CMakeLists.txt
+index 34feadeac..06ef2de81 100644
+--- a/src/FlyView/CMakeLists.txt
++++ b/src/FlyView/CMakeLists.txt
+@@ -18,6 +18,9 @@ qt_add_qml_module(FlyViewModule
+         FlightDisplayViewQtMultimedia.qml
+         FlightDisplayViewUVC.qml
+         FlightDisplayViewVideo.qml
++        FlightHealthAlertBanner.qml
++        FlightHealthStrip.qml
++        FlightHealthStripItem.qml
+         FlyView.qml
+         FlyViewAdditionalActionsButton.qml
+         FlyViewAdditionalActionsList.qml
+diff --git a/src/FlyView/FlightHealthAlertBanner.qml b/src/FlyView/FlightHealthAlertBanner.qml
+new file mode 100644
+index 000000000..7671f430c
+--- /dev/null
++++ b/src/FlyView/FlightHealthAlertBanner.qml
+@@ -0,0 +1,76 @@
++pragma ComponentBehavior: Bound
++
++import QtQuick
++import QtQuick.Layouts
++
++import QGroundControl
++import QGroundControl.Controls
++
++/// Shows the active health alerts raised by the vehicle's FlightHealthFactGroup.
++/// De-duplication and expiry are done in C++; this view only renders the list and lets the
++/// user dismiss an alert.
++Column {
++    id: root
++
++    spacing: ScreenTools.defaultFontPixelHeight / 4
++
++    property var vehicle: null
++
++    readonly property var _health: vehicle ? vehicle.flightHealth : null
++
++    QGCPalette { id: qgcPal; colorGroupEnabled: true }
++
++    Repeater {
++        model: root._health ? root._health.activeAlerts : []
++
++        delegate: Rectangle {
++            id: banner
++
++            required property var modelData
++
++            readonly property bool _critical: modelData.level === FlightHealthFactGroup.Critical
++
++            objectName: "flightHealthAlert" + modelData.metric
++            width:      bannerRow.width + ScreenTools.defaultFontPixelWidth * 2
++            height:     bannerRow.height + ScreenTools.defaultFontPixelHeight / 2
++            radius:     ScreenTools.defaultFontPixelHeight / 4
++            color:      banner._critical ? qgcPal.colorRed : qgcPal.colorOrange
++            anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
++
++            // Fade in so a new alert is noticed without being jarring.
++            opacity: 0
++            Component.onCompleted: opacity = 1
++            Behavior on opacity { NumberAnimation { duration: 250 } }
++
++            RowLayout {
++                id:                 bannerRow
++                anchors.centerIn:   parent
++                spacing:            ScreenTools.defaultFontPixelWidth
++
++                QGCLabel {
++                    text:           banner._critical ? qsTr("CRITICAL") : qsTr("WARNING")
++                    color:          "white"
++                    font.bold:      true
++                }
++
++                QGCLabel {
++                    text:           banner.modelData.message
++                    color:          "white"
++                    font.pointSize: ScreenTools.mediumFontPointSize
++                }
++
++                QGCLabel {
++                    text:           "✕"
++                    color:          "white"
++                    font.bold:      true
++
++                    QGCMouseArea {
++                        anchors.fill:       parent
++                        anchors.margins:    -ScreenTools.defaultFontPixelWidth
++                        onClicked:          root._health.dismissAlert(banner.modelData.metric)
++                    }
++                }
++            }
++        }
++    }
++}
+diff --git a/src/FlyView/FlightHealthStrip.qml b/src/FlyView/FlightHealthStrip.qml
+new file mode 100644
+index 000000000..76adfa4ad
+--- /dev/null
++++ b/src/FlyView/FlightHealthStrip.qml
+@@ -0,0 +1,82 @@
++import QtQuick
++import QtQuick.Layouts
++
++import QGroundControl
++import QGroundControl.Controls
++
++/// Compact battery / GPS / link health strip for the Fly View. Values and levels come from the
++/// active vehicle's FlightHealthFactGroup (C++), this file only renders them.
++Rectangle {
++    id: root
++
++    width:          stripRow.width + _margin * 2
++    height:         stripRow.height + _margin * 2
++    radius:         ScreenTools.defaultFontPixelHeight / 2
++    color:          Qt.rgba(qgcPal.window.r, qgcPal.window.g, qgcPal.window.b, 0.85)
++    border.color:   levelColor(_health ? _health.overallStatus.rawValue : FlightHealthFactGroup.Unknown)
++    border.width:   1
++
++    property var vehicle: null
++
++    readonly property var  _health: vehicle ? vehicle.flightHealth : null
++    readonly property real _margin: ScreenTools.defaultFontPixelWidth * 0.75
++
++    function levelColor(level) {
++        switch (level) {
++        case FlightHealthFactGroup.Ok:          return qgcPal.colorGreen
++        case FlightHealthFactGroup.Warning:     return qgcPal.colorOrange
++        case FlightHealthFactGroup.Critical:    return qgcPal.colorRed
++        default:                                return qgcPal.colorGrey
++        }
++    }
++
++    QGCPalette { id: qgcPal; colorGroupEnabled: true }
++
++    RowLayout {
++        id:                 stripRow
++        anchors.centerIn:   parent
++        spacing:            ScreenTools.defaultFontPixelWidth * 1.5
++
++        FlightHealthStripItem {
++            objectName: "flightHealthBattery"
++            iconSource: "/qmlimages/Battery.svg"
++            title:      qsTr("Battery")
++            statusFact: root._health ? root._health.batteryStatus : null
++            valueText:  {
++                if (!root._health || isNaN(root._health.batteryPercent.rawValue)) {
++                    return "--"
++                }
++                return root._health.batteryPercent.valueString + "%"
++            }
++            color:      root.levelColor(statusFact ? statusFact.rawValue : FlightHealthFactGroup.Unknown)
++        }
++
++        FlightHealthStripItem {
++            objectName: "flightHealthGps"
++            iconSource: "/qmlimages/Gps.svg"
++            title:      qsTr("GPS")
++            statusFact: root._health ? root._health.gpsStatus : null
++            valueText:  (statusFact && statusFact.rawValue !== FlightHealthFactGroup.Unknown)
++                            ? qsTr("%1 sats").arg(root._health.gpsSatellites.rawValue) : "--"
++            color:      root.levelColor(statusFact ? statusFact.rawValue : FlightHealthFactGroup.Unknown)
++        }
++
++        FlightHealthStripItem {
++            objectName: "flightHealthLink"
++            iconSource: "/qmlimages/TelemRSSI.svg"
++            title:      qsTr("Link")
++            statusFact: root._health ? root._health.linkStatus : null
++            valueText:  {
++                if (!statusFact || statusFact.rawValue === FlightHealthFactGroup.Unknown) {
++                    return "--"
++                }
++                if (statusFact.rawValue === FlightHealthFactGroup.Critical) {
++                    return qsTr("Lost")
++                }
++                const loss = root._health.linkLossPercent.rawValue
++                return isNaN(loss) ? "--" : qsTr("%1% loss").arg(loss.toFixed(0))
++            }
++            color:      root.levelColor(statusFact ? statusFact.rawValue : FlightHealthFactGroup.Unknown)
++        }
++    }
++}
+diff --git a/src/FlyView/FlightHealthStripItem.qml b/src/FlyView/FlightHealthStripItem.qml
+new file mode 100644
+index 000000000..9ef00b011
+--- /dev/null
++++ b/src/FlyView/FlightHealthStripItem.qml
+@@ -0,0 +1,43 @@
++import QtQuick
++import QtQuick.Layouts
++
++import QGroundControl
++import QGroundControl.Controls
++
++/// One cell of the FlightHealthStrip: icon, metric name, value and the status as text, so the
++/// state is readable without relying on color alone.
++RowLayout {
++    id: item
++
++    spacing: ScreenTools.defaultFontPixelWidth / 2
++
++    property string iconSource
++    property string title
++    property string valueText
++    property var    statusFact: null
++    property color  color
++
++    QGCColoredImage {
++        Layout.preferredWidth:  ScreenTools.defaultFontPixelHeight * 1.2
++        Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.2
++        source:                 item.iconSource
++        sourceSize.height:      height
++        fillMode:               Image.PreserveAspectFit
++        color:                  item.color
++    }
++
++    ColumnLayout {
++        spacing: 0
++
++        QGCLabel {
++            text:       item.title + "  " + item.valueText
++            font.bold:  true
++        }
++
++        QGCLabel {
++            text:           item.statusFact ? item.statusFact.enumStringValue : qsTr("Unknown")
++            color:          item.color
++            font.pointSize: ScreenTools.smallFontPointSize
++        }
++    }
++}
+diff --git a/src/FlyView/FlyViewWidgetLayer.qml b/src/FlyView/FlyViewWidgetLayer.qml
+index 955a2cc8c..bd2a1f484 100644
+--- a/src/FlyView/FlyViewWidgetLayer.qml
++++ b/src/FlyView/FlyViewWidgetLayer.qml
+@@ -46,7 +46,7 @@ Item {
+         rightEdgeCenterInset:   topRightPanel.rightEdgeCenterInset
+         rightEdgeBottomInset:   bottomRightRowLayout.rightEdgeBottomInset
+         topEdgeLeftInset:       toolStrip.topEdgeLeftInset
+-        topEdgeCenterInset:     mapScale.topEdgeCenterInset
++        topEdgeCenterInset:     Math.max(mapScale.topEdgeCenterInset, flightHealthStrip.visible ? flightHealthStrip.y + flightHealthStrip.height + _root._layoutMargin : 0)
+         topEdgeRightInset:      topRightPanel.topEdgeRightInset
+         bottomEdgeLeftInset:    virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.bottomEdgeLeftInset : parentToolInsets.bottomEdgeLeftInset
+         bottomEdgeCenterInset:  bottomRightRowLayout.bottomEdgeCenterInset
+@@ -171,6 +171,28 @@ Item {
+         z:                  QGroundControl.zOrderTopMost
+     }
+ 
++    FlightHealthStrip {
++        id:                         flightHealthStrip
++        objectName:                 "flightHealthStrip"
++        anchors.top:                parent.top
++        anchors.topMargin:          _root._toolsMargin
++        anchors.horizontalCenter:   parent.horizontalCenter
++        z:                          QGroundControl.zOrderWidgets
++        vehicle:                    _root._activeVehicle
++        visible:                    _showFlightHealth
++
++        readonly property bool _showFlightHealth: !!_root._activeVehicle && QGroundControl.settingsManager.flyViewSettings.showFlightHealthStrip.rawValue
++    }
++
++    FlightHealthAlertBanner {
++        anchors.top:                flightHealthStrip.bottom
++        anchors.topMargin:          _root._toolsMargin
++        anchors.horizontalCenter:   parent.horizontalCenter
++        z:                          QGroundControl.zOrderTopMost
++        vehicle:                    _root._activeVehicle
++        visible:                    flightHealthStrip.visible
++    }
++
+     MapScale {
+         id:                 mapScale
+         anchors.left:       toolStrip.right
+diff --git a/src/Settings/FlyView.SettingsGroup.json b/src/Settings/FlyView.SettingsGroup.json
+index a75d90afc..2697f5e69 100644
+--- a/src/Settings/FlyView.SettingsGroup.json
++++ b/src/Settings/FlyView.SettingsGroup.json
+@@ -136,6 +136,79 @@
+             "default": true,
+             "label": "Enable automatic mission start/resume popups",
+             "keywords": "mission popup"
++        },
++        {
++            "name": "showFlightHealthStrip",
++            "shortDesc": "Show the battery / GPS / link health strip and health alert banners in the Fly View.",
++            "type": "bool",
++            "default": true,
++            "label": "Show Flight Health Strip",
++            "keywords": "health,battery,gps,link,alert"
++        },
++        {
++            "name": "healthBatteryWarningPercent",
++            "shortDesc": "Battery health is Warning at or below this remaining percentage.",
++            "type": "uint32",
++            "units": "%",
++            "min": 1,
++            "max": 99,
++            "default": 30,
++            "label": "Battery warning at or below",
++            "keywords": "health,battery,warning"
++        },
++        {
++            "name": "healthBatteryCriticalPercent",
++            "shortDesc": "Battery health is Critical at or below this remaining percentage.",
++            "type": "uint32",
++            "units": "%",
++            "min": 0,
++            "max": 98,
++            "default": 15,
++            "label": "Battery critical at or below",
++            "keywords": "health,battery,critical"
++        },
++        {
++            "name": "healthGpsWarningSatellites",
++            "shortDesc": "GPS health is Warning when fewer satellites than this are visible.",
++            "type": "uint32",
++            "min": 1,
++            "max": 50,
++            "default": 8,
++            "label": "GPS warning below satellites",
++            "keywords": "health,gps,satellites,warning"
++        },
++        {
++            "name": "healthGpsCriticalSatellites",
++            "shortDesc": "GPS health is Critical when fewer satellites than this are visible (or there is no 3D fix).",
++            "type": "uint32",
++            "min": 0,
++            "max": 49,
++            "default": 5,
++            "label": "GPS critical below satellites",
++            "keywords": "health,gps,satellites,critical"
++        },
++        {
++            "name": "healthLinkWarningLossPercent",
++            "shortDesc": "Link health is Warning when MAVLink packet loss over the last 5 seconds reaches this percentage.",
++            "type": "uint32",
++            "units": "%",
++            "min": 1,
++            "max": 100,
++            "default": 10,
++            "label": "Link warning at packet loss",
++            "keywords": "health,link,packet loss,warning"
++        },
++        {
++            "name": "healthLinkWarningSilence",
++            "shortDesc": "Link health is Warning when no MAVLink message has been received for longer than this. Critical uses QGroundControl's normal communication-lost detection.",
++            "type": "double",
++            "units": "s",
++            "min": 0.5,
++            "max": 3.0,
++            "decimalPlaces": 1,
++            "default": 2.0,
++            "label": "Link warning after silence of",
++            "keywords": "health,link,heartbeat,warning"
+         }
+     ]
+ }
+diff --git a/src/Settings/FlyViewSettings.cc b/src/Settings/FlyViewSettings.cc
+index f4f57c55f..25574e8ea 100644
+--- a/src/Settings/FlyViewSettings.cc
++++ b/src/Settings/FlyViewSettings.cc
+@@ -20,3 +20,10 @@ DECLARE_SETTINGSFACT(FlyViewSettings, instrumentQmlFile2)
+ DECLARE_SETTINGSFACT(FlyViewSettings, requestControlAllowTakeover)
+ DECLARE_SETTINGSFACT(FlyViewSettings, requestControlTimeout)
+ DECLARE_SETTINGSFACT(FlyViewSettings, enableAutomaticMissionPopups)
++DECLARE_SETTINGSFACT(FlyViewSettings, showFlightHealthStrip)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthBatteryWarningPercent)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthBatteryCriticalPercent)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthGpsWarningSatellites)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthGpsCriticalSatellites)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthLinkWarningLossPercent)
++DECLARE_SETTINGSFACT(FlyViewSettings, healthLinkWarningSilence)
+diff --git a/src/Settings/FlyViewSettings.h b/src/Settings/FlyViewSettings.h
+index fd6e02154..f501f8e33 100644
+--- a/src/Settings/FlyViewSettings.h
++++ b/src/Settings/FlyViewSettings.h
+@@ -30,4 +30,11 @@ class FlyViewSettings : public SettingsGroup
+     DEFINE_SETTINGFACT(requestControlAllowTakeover)
+     DEFINE_SETTINGFACT(requestControlTimeout)
+     DEFINE_SETTINGFACT(enableAutomaticMissionPopups)
++    DEFINE_SETTINGFACT(showFlightHealthStrip)
++    DEFINE_SETTINGFACT(healthBatteryWarningPercent)
++    DEFINE_SETTINGFACT(healthBatteryCriticalPercent)
++    DEFINE_SETTINGFACT(healthGpsWarningSatellites)
++    DEFINE_SETTINGFACT(healthGpsCriticalSatellites)
++    DEFINE_SETTINGFACT(healthLinkWarningLossPercent)
++    DEFINE_SETTINGFACT(healthLinkWarningSilence)
+ };
+diff --git a/src/Vehicle/FactGroups/CMakeLists.txt b/src/Vehicle/FactGroups/CMakeLists.txt
+index b5c895b89..8b5e6daf2 100644
+--- a/src/Vehicle/FactGroups/CMakeLists.txt
++++ b/src/Vehicle/FactGroups/CMakeLists.txt
+@@ -9,6 +9,8 @@ target_sources(${CMAKE_PROJECT_NAME}
+         BatteryFactGroupListModel.h
+         EscStatusFactGroupListModel.cc
+         EscStatusFactGroupListModel.h
++        FlightHealthFactGroup.cc
++        FlightHealthFactGroup.h
+         RadioStatusFactGroup.cc
+         RadioStatusFactGroup.h
+         TerrainFactGroup.cc
+@@ -58,6 +60,7 @@ set(JSON_FILES
+     EstimatorStatusFactGroup.json
+     EFIFact.json
+     BatteryFact.json
++    FlightHealthFact.json
+     ClockFact.json
+     SubmarineFact.json
+     SetpointFact.json
+diff --git a/src/Vehicle/FactGroups/FlightHealthFact.json b/src/Vehicle/FactGroups/FlightHealthFact.json
+new file mode 100644
+index 000000000..d4d302411
+--- /dev/null
++++ b/src/Vehicle/FactGroups/FlightHealthFact.json
+@@ -0,0 +1,54 @@
++{
++    "version":      1,
++    "fileType":     "FactMetaData",
++    "QGC.MetaData.Facts":
++[
++{
++    "name":         "batteryStatus",
++    "shortDesc":    "Battery Health",
++    "type":         "uint8",
++    "enumStrings":  "Unknown,OK,Warning,Critical",
++    "enumValues":   "0,1,2,3"
++},
++{
++    "name":         "gpsStatus",
++    "shortDesc":    "GPS Health",
++    "type":         "uint8",
++    "enumStrings":  "Unknown,OK,Warning,Critical",
++    "enumValues":   "0,1,2,3"
++},
++{
++    "name":         "linkStatus",
++    "shortDesc":    "Link Health",
++    "type":         "uint8",
++    "enumStrings":  "Unknown,OK,Warning,Critical",
++    "enumValues":   "0,1,2,3"
++},
++{
++    "name":         "overallStatus",
++    "shortDesc":    "Flight Health",
++    "type":         "uint8",
++    "enumStrings":  "Unknown,OK,Warning,Critical",
++    "enumValues":   "0,1,2,3"
++},
++{
++    "name":             "batteryPercent",
++    "shortDesc":        "Battery Remaining (lowest)",
++    "type":             "double",
++    "decimalPlaces":    0,
++    "units":            "%"
++},
++{
++    "name":         "gpsSatellites",
++    "shortDesc":    "GPS Satellites",
++    "type":         "uint32"
++},
++{
++    "name":             "linkLossPercent",
++    "shortDesc":        "Link Packet Loss (5 s)",
++    "type":             "double",
++    "decimalPlaces":    0,
++    "units":            "%"
++}
++]
++}
+diff --git a/src/Vehicle/FactGroups/FlightHealthFactGroup.cc b/src/Vehicle/FactGroups/FlightHealthFactGroup.cc
+new file mode 100644
+index 000000000..011a41078
+--- /dev/null
++++ b/src/Vehicle/FactGroups/FlightHealthFactGroup.cc
+@@ -0,0 +1,393 @@
++#include "FlightHealthFactGroup.h"
++
++#include <algorithm>
++
++#include "AppMessages.h"
++#include "BatteryFactGroupListModel.h"
++#include "FlyViewSettings.h"
++#include "MAVLinkLib.h"
++#include "QGCLoggingCategory.h"
++#include "QmlObjectListModel.h"
++#include "SettingsManager.h"
++#include "Vehicle.h"
++#include "VehicleGPSFactGroup.h"
++#include "VehicleLinkManager.h"
++
++QGC_LOGGING_CATEGORY(FlightHealthLog, "Vehicle.FlightHealth")
++
++bool FlightHealthAlertLatch::update(int level, qint64 nowMs)
++{
++    if (level == FlightHealthFactGroup::Unknown) {
++        return false;
++    }
++
++    if (level > _alertedLevel) {
++        _alertedLevel = level;
++        _betterSinceMs = -1;
++        return true;
++    }
++
++    if (level == _alertedLevel) {
++        _betterSinceMs = -1;
++    } else if (_betterSinceMs < 0) {
++        _betterSinceMs = nowMs;
++    } else if ((nowMs - _betterSinceMs) >= RecoveryHoldMs) {
++        _alertedLevel = level;
++        _betterSinceMs = -1;
++    }
++
++    return false;
++}
++
++void FlightHealthAlertLatch::reset()
++{
++    _alertedLevel = FlightHealthFactGroup::Ok;
++    _betterSinceMs = -1;
++}
++
++FlightHealthFactGroup::FlightHealthFactGroup(Vehicle* vehicle, QObject* parent)
++    : FactGroup(0, QStringLiteral(":/json/Vehicle/FlightHealthFact.json"), parent), _vehicle(vehicle)
++{
++    _addFact(&_batteryStatusFact);
++    _addFact(&_gpsStatusFact);
++    _addFact(&_linkStatusFact);
++    _addFact(&_overallStatusFact);
++    _addFact(&_batteryPercentFact);
++    _addFact(&_gpsSatellitesFact);
++    _addFact(&_linkLossPercentFact);
++
++    _batteryPercentFact.setRawValue(qQNaN());
++    _linkLossPercentFact.setRawValue(qQNaN());
++
++    _clock.start();
++
++    // Evaluation starts with the first MAVLink message (see handleMessage), so offline/planning
++    // vehicles never run the timers.
++    _evaluateTimer.setInterval(EvaluateIntervalMs);
++    (void) connect(&_evaluateTimer, &QTimer::timeout, this, &FlightHealthFactGroup::_evaluate);
++
++    _graceTimer.setSingleShot(true);
++    _graceTimer.setInterval(QGC::runningUnitTests() ? TestStartupGraceMs : StartupGraceMs);
++    (void) connect(&_graceTimer, &QTimer::timeout, this, [this]() {
++        _alertsEnabled = true;
++        _evaluate();
++    });
++
++    if (!_vehicle) {
++        qCWarning(FlightHealthLog) << "Created without a vehicle; health will stay Unknown";
++        return;
++    }
++
++    VehicleLinkManager* const linkManager = _vehicle->vehicleLinkManager();
++    if (linkManager) {
++        (void) connect(linkManager, &VehicleLinkManager::communicationLostChanged, this,
++                       &FlightHealthFactGroup::_evaluate);
++    }
++}
++
++FlightHealthFactGroup::Level FlightHealthFactGroup::evaluateBattery(double percent, int chargeState,
++                                                                    const Thresholds& thresholds)
++{
++    Level percentLevel = Unknown;
++    if (!qIsNaN(percent)) {
++        if (percent <= thresholds.batteryCriticalPercent) {
++            percentLevel = Critical;
++        } else if (percent <= thresholds.batteryWarningPercent) {
++            percentLevel = Warning;
++        } else {
++            percentLevel = Ok;
++        }
++    }
++
++    // The autopilot's own battery failsafe state wins if it is worse than the percentage alone.
++    Level chargeLevel = Unknown;
++    switch (chargeState) {
++        case MAV_BATTERY_CHARGE_STATE_OK:
++        case MAV_BATTERY_CHARGE_STATE_CHARGING:
++            chargeLevel = Ok;
++            break;
++        case MAV_BATTERY_CHARGE_STATE_LOW:
++            chargeLevel = Warning;
++            break;
++        case MAV_BATTERY_CHARGE_STATE_CRITICAL:
++        case MAV_BATTERY_CHARGE_STATE_EMERGENCY:
++        case MAV_BATTERY_CHARGE_STATE_FAILED:
++        case MAV_BATTERY_CHARGE_STATE_UNHEALTHY:
++            chargeLevel = Critical;
++            break;
++        default:
++            break;
++    }
++
++    return std::max(percentLevel, chargeLevel);
++}
++
++FlightHealthFactGroup::Level FlightHealthFactGroup::evaluateGps(bool telemetryAvailable, int satellites, int fixType,
++                                                                const Thresholds& thresholds)
++{
++    if (!telemetryAvailable) {
++        return Unknown;
++    }
++    if ((fixType < GPS_FIX_TYPE_3D_FIX) || (satellites < thresholds.gpsCriticalSatellites)) {
++        return Critical;
++    }
++    if (satellites < thresholds.gpsWarningSatellites) {
++        return Warning;
++    }
++    return Ok;
++}
++
++FlightHealthFactGroup::Level FlightHealthFactGroup::evaluateLink(bool heardFrom, bool communicationLost,
++                                                                 qint64 silenceMs, double lossPercent,
++                                                                 const Thresholds& thresholds)
++{
++    if (communicationLost) {
++        return Critical;
++    }
++    if (!heardFrom) {
++        return Unknown;
++    }
++    if ((silenceMs > thresholds.linkWarningSilenceMs) || (lossPercent >= thresholds.linkWarningLossPercent)) {
++        return Warning;
++    }
++    return Ok;
++}
++
++void FlightHealthFactGroup::handleMessage(Vehicle* /*vehicle*/, const mavlink_message_t& /*message*/)
++{
++    _lastMessageMs = _clock.elapsed();
++
++    if (!_evaluateTimer.isActive()) {
++        _setTelemetryAvailable(true);
++        _evaluateTimer.start();
++        _graceTimer.start();
++    }
++}
++
++FlightHealthFactGroup::Thresholds FlightHealthFactGroup::_readThresholds() const
++{
++    Thresholds thresholds;
++    FlyViewSettings* const s = SettingsManager::instance()->flyViewSettings();
++    if (!s) {
++        return thresholds;
++    }
++
++    thresholds.batteryWarningPercent = s->healthBatteryWarningPercent()->rawValue().toDouble();
++    thresholds.batteryCriticalPercent = s->healthBatteryCriticalPercent()->rawValue().toDouble();
++    thresholds.gpsWarningSatellites = s->healthGpsWarningSatellites()->rawValue().toInt();
++    thresholds.gpsCriticalSatellites = s->healthGpsCriticalSatellites()->rawValue().toInt();
++    thresholds.linkWarningLossPercent = s->healthLinkWarningLossPercent()->rawValue().toDouble();
++    thresholds.linkWarningSilenceMs = qRound(s->healthLinkWarningSilence()->rawValue().toDouble() * 1000.0);
++    return thresholds;
++}
++
++FlightHealthFactGroup::Level FlightHealthFactGroup::_evaluateBatteries(const Thresholds& thresholds)
++{
++    Level worst = Unknown;
++    double lowestPercent = qQNaN();
++
++    QmlObjectListModel* const batteries = _vehicle->batteries();
++    for (int i = 0; batteries && (i < batteries->count()); i++) {
++        BatteryFactGroup* const battery = qobject_cast<BatteryFactGroup*>(batteries->get(i));
++        if (!battery) {
++            continue;
++        }
++        const double percent = battery->percentRemaining()->rawValue().toDouble();
++        const int chargeState = battery->chargeState()->rawValue().toInt();
++        worst = std::max(worst, evaluateBattery(percent, chargeState, thresholds));
++        if (!qIsNaN(percent)) {
++            lowestPercent = qIsNaN(lowestPercent) ? percent : std::min(lowestPercent, percent);
++        }
++    }
++
++    _setFactValue(_batteryPercentFact, lowestPercent);
++    return worst;
++}
++
++FlightHealthFactGroup::Level FlightHealthFactGroup::_evaluateGpsFacts(const Thresholds& thresholds)
++{
++    VehicleGPSFactGroup* const gps = qobject_cast<VehicleGPSFactGroup*>(_vehicle->gpsFactGroup());
++    if (!gps) {
++        return Unknown;
++    }
++
++    const int satellites = gps->count()->rawValue().toInt();
++    const int fixType = gps->lock()->rawValue().toInt();
++    if (gps->telemetryAvailable()) {
++        _setFactValue(_gpsSatellitesFact, satellites);
++    }
++    return evaluateGps(gps->telemetryAvailable(), satellites, fixType, thresholds);
++}
++
++double FlightHealthFactGroup::_updateLossPercent()
++{
++    const LossSample sample{_vehicle->messagesReceived(), _vehicle->messagesLost()};
++    if (!_lossSamples.isEmpty()) {
++        const LossSample& previous = _lossSamples.constLast();
++        if ((sample.received < previous.received) || (sample.lost < previous.lost)) {
++            _lossSamples.clear();  // Vehicle::resetCounters() was called
++        }
++    }
++
++    _lossSamples.append(sample);
++    while (_lossSamples.size() > (LossWindowSamples + 1)) {
++        _lossSamples.removeFirst();
++    }
++
++    const LossSample& oldest = _lossSamples.constFirst();
++    const quint64 received = sample.received - oldest.received;
++    const quint64 lost = sample.lost - oldest.lost;
++    const quint64 total = received + lost;
++    if (total < static_cast<quint64>(LossWindowMinMessages)) {
++        return 0.0;
++    }
++    return (100.0 * static_cast<double>(lost)) / static_cast<double>(total);
++}
++
++void FlightHealthFactGroup::_evaluate()
++{
++    if (!_vehicle) {
++        return;
++    }
++
++    const qint64 nowMs = _clock.elapsed();
++    const Thresholds thresholds = _readThresholds();
++
++    const VehicleLinkManager* const linkManager = _vehicle->vehicleLinkManager();
++    const bool communicationLost = linkManager && linkManager->communicationLost();
++    const bool heardFrom = _lastMessageMs >= 0;
++    _silenceMs = heardFrom ? (nowMs - _lastMessageMs) : 0;
++    _silenceWarning = _silenceMs > thresholds.linkWarningSilenceMs;
++    const double lossPercent = _updateLossPercent();
++    _setFactValue(_linkLossPercentFact, heardFrom ? QVariant(lossPercent) : QVariant(qQNaN()));
++    _lossPercent = lossPercent;
++
++    const Level battery = _evaluateBatteries(thresholds);
++    const Level gps = _evaluateGpsFacts(thresholds);
++    const Level link = evaluateLink(heardFrom, communicationLost, _silenceMs, lossPercent, thresholds);
++
++    _updateMetric(Battery, battery, nowMs);
++    _updateMetric(Gps, gps, nowMs);
++    _updateMetric(Link, link, nowMs);
++    _setFactValue(_overallStatusFact, static_cast<int>(std::max({battery, gps, link})));
++}
++
++void FlightHealthFactGroup::_updateMetric(int metric, Level level, qint64 nowMs)
++{
++    Fact* const statusFacts[] = {&_batteryStatusFact, &_gpsStatusFact, &_linkStatusFact};
++    _setFactValue(*statusFacts[metric], static_cast<int>(level));
++
++    if (level == Unknown) {
++        return;
++    }
++
++    ActiveAlert& alert = _activeAlerts[metric];
++    bool alertsChanged = false;
++
++    const bool recovered = (alert.level != Unknown) && (level < alert.level);
++    const bool warningExpired = (alert.level == Warning) && ((nowMs - alert.raisedMs) >= WarningAlertDisplayMs);
++    if (recovered || warningExpired) {
++        alert = ActiveAlert();
++        alertsChanged = true;
++    }
++
++    // During the startup grace period the latch is left at Ok, so any state that is still bad when
++    // the grace period ends raises its alert then.
++    if (_alertsEnabled && _latches[metric].update(level, nowMs)) {
++        alert.level = level;
++        alert.message = _alertMessage(metric, level);
++        alert.raisedMs = nowMs;
++        alertsChanged = true;
++        qCDebug(FlightHealthLog) << "alert metric:" << metric << "level:" << level << "message:" << alert.message;
++        emit healthAlert(metric, level, alert.message);
++    }
++
++    if (alertsChanged) {
++        emit activeAlertsChanged();
++    }
++}
++
++QString FlightHealthFactGroup::_alertMessage(int metric, int level) const
++{
++    const bool critical = level == Critical;
++
++    switch (metric) {
++        case Battery: {
++            const double percent = _batteryPercentFact.rawValue().toDouble();
++            if (qIsNaN(percent)) {
++                return critical ? tr("Battery critical (reported by autopilot)")
++                                : tr("Battery low (reported by autopilot)");
++            }
++            const QString value = QString::number(percent, 'f', 0);
++            return critical ? tr("Battery critical: %1% remaining").arg(value)
++                            : tr("Battery low: %1% remaining").arg(value);
++        }
++        case Gps: {
++            VehicleGPSFactGroup* const gps = qobject_cast<VehicleGPSFactGroup*>(_vehicle->gpsFactGroup());
++            const int satellites = _gpsSatellitesFact.rawValue().toInt();
++            const int fixType = gps ? gps->lock()->rawValue().toInt() : GPS_FIX_TYPE_NO_GPS;
++            if (critical && (fixType < GPS_FIX_TYPE_3D_FIX)) {
++                return tr("GPS lost: no 3D fix (%1 satellites)").arg(satellites);
++            }
++            return critical ? tr("GPS critical: only %1 satellites").arg(satellites)
++                            : tr("GPS degraded: %1 satellites").arg(satellites);
++        }
++        case Link:
++            if (critical) {
++                return tr("Telemetry link lost");
++            }
++            if (_silenceWarning) {
++                return tr("Telemetry link degraded: no data for %1 s")
++                    .arg(QString::number(_silenceMs / 1000.0, 'f', 1));
++            }
++            return tr("Telemetry link degraded: %1% packet loss").arg(QString::number(_lossPercent, 'f', 0));
++        default:
++            return QString();
++    }
++}
++
++QVariantList FlightHealthFactGroup::activeAlerts() const
++{
++    QList<int> metrics;
++    for (int metric = Battery; metric <= Link; metric++) {
++        if (_activeAlerts[metric].level != Unknown) {
++            metrics.append(metric);
++        }
++    }
++    std::stable_sort(metrics.begin(), metrics.end(),
++                     [this](int a, int b) { return _activeAlerts[a].level > _activeAlerts[b].level; });
++
++    QVariantList result;
++    for (const int metric : metrics) {
++        result.append(QVariantMap{
++            {QStringLiteral("metric"), metric},
++            {QStringLiteral("level"), _activeAlerts[metric].level},
++            {QStringLiteral("message"), _activeAlerts[metric].message},
++        });
++    }
++    return result;
++}
++
++void FlightHealthFactGroup::dismissAlert(int metric)
++{
++    if ((metric < Battery) || (metric > Link)) {
++        qCWarning(FlightHealthLog) << "Invalid metric:" << metric;
++        return;
++    }
++    if (_activeAlerts[metric].level == Unknown) {
++        return;
++    }
++    _activeAlerts[metric] = ActiveAlert();
++    emit activeAlertsChanged();
++}
++
++void FlightHealthFactGroup::_setFactValue(Fact& fact, const QVariant& value)
++{
++    const QVariant current = fact.rawValue();
++    const bool bothNaN =
++        (value.typeId() == QMetaType::Double) && qIsNaN(value.toDouble()) && qIsNaN(current.toDouble());
++    if (bothNaN || (current == value)) {
++        return;
++    }
++    fact.setRawValue(value);
++}
+diff --git a/src/Vehicle/FactGroups/FlightHealthFactGroup.h b/src/Vehicle/FactGroups/FlightHealthFactGroup.h
+new file mode 100644
+index 000000000..f545c2679
+--- /dev/null
++++ b/src/Vehicle/FactGroups/FlightHealthFactGroup.h
+@@ -0,0 +1,172 @@
++#pragma once
++
++#include <QtCore/QElapsedTimer>
++#include <QtCore/QLoggingCategory>
++#include <QtCore/QTimer>
++#include <QtCore/QVariantList>
++#include <array>
++
++#include "FactGroup.h"
++
++Q_DECLARE_LOGGING_CATEGORY(FlightHealthLog)
++
++class Vehicle;
++
++/// Suppresses duplicate health alerts for one metric.
++///
++/// An alert fires only when the metric becomes strictly worse than the level that was last alerted.
++/// The latched level is lowered only after the metric has stayed better for RecoveryHoldMs, so a
++/// value flapping around a threshold does not re-raise the same alert.
++class FlightHealthAlertLatch
++{
++public:
++    static constexpr qint64 RecoveryHoldMs = 5000;
++
++    /// @param level  current level as a FlightHealthFactGroup::Level value
++    /// @return true if a new alert must be raised for @p level
++    [[nodiscard]] bool update(int level, qint64 nowMs);
++
++    [[nodiscard]] int alertedLevel() const { return _alertedLevel; }
++
++    void reset();
++
++private:
++    int _alertedLevel = 1;  ///< FlightHealthFactGroup::Ok
++    qint64 _betterSinceMs = -1;
++};
++
++/// Computes OK / Warning / Critical health for battery, GPS and telemetry link of one vehicle from
++/// its existing Facts (batteries, gps, VehicleLinkManager) and raises de-duplicated alerts when
++/// health gets worse. Thresholds come from FlyViewSettings so they are user-configurable.
++class FlightHealthFactGroup : public FactGroup
++{
++    Q_OBJECT
++    QML_ELEMENT
++    QML_UNCREATABLE("")
++    Q_PROPERTY(Fact* batteryStatus READ batteryStatus CONSTANT)
++    Q_PROPERTY(Fact* gpsStatus READ gpsStatus CONSTANT)
++    Q_PROPERTY(Fact* linkStatus READ linkStatus CONSTANT)
++    Q_PROPERTY(Fact* overallStatus READ overallStatus CONSTANT)
++    Q_PROPERTY(Fact* batteryPercent READ batteryPercent CONSTANT)
++    Q_PROPERTY(Fact* gpsSatellites READ gpsSatellites CONSTANT)
++    Q_PROPERTY(Fact* linkLossPercent READ linkLossPercent CONSTANT)
++    /// Active alerts, most severe first: list of { metric, level, message }
++    Q_PROPERTY(QVariantList activeAlerts READ activeAlerts NOTIFY activeAlertsChanged)
++
++public:
++    explicit FlightHealthFactGroup(Vehicle* vehicle, QObject* parent = nullptr);
++
++    /// Ordered so that a larger value is worse; Unknown means no telemetry yet.
++    enum Level
++    {
++        Unknown = 0,
++        Ok = 1,
++        Warning = 2,
++        Critical = 3,
++    };
++    Q_ENUM(Level)
++
++    enum Metric
++    {
++        Battery = 0,
++        Gps = 1,
++        Link = 2,
++    };
++    Q_ENUM(Metric)
++
++    struct Thresholds
++    {
++        double batteryWarningPercent = 30.0;   ///< Warning at or below
++        double batteryCriticalPercent = 15.0;  ///< Critical at or below
++        int gpsWarningSatellites = 8;          ///< Warning below
++        int gpsCriticalSatellites = 5;         ///< Critical below
++        double linkWarningLossPercent = 10.0;  ///< Warning at or above
++        int linkWarningSilenceMs = 2000;       ///< Warning when no message for longer than this
++    };
++
++    static Level evaluateBattery(double percent, int chargeState, const Thresholds& thresholds);
++    static Level evaluateGps(bool telemetryAvailable, int satellites, int fixType, const Thresholds& thresholds);
++    static Level evaluateLink(bool heardFrom, bool communicationLost, qint64 silenceMs, double lossPercent,
++                              const Thresholds& thresholds);
++
++    static constexpr int EvaluateIntervalMs = 500;
++    static constexpr int StartupGraceMs = 10000;         ///< No alerts while initial telemetry settles
++    static constexpr int TestStartupGraceMs = 500;
++    static constexpr int WarningAlertDisplayMs = 10000;  ///< Critical alerts stay until dismissed or recovered
++    static constexpr int LossWindowSamples = 10;         ///< EvaluateIntervalMs * 10 = 5 s loss window
++    static constexpr int LossWindowMinMessages = 10;
++
++    Fact* batteryStatus() { return &_batteryStatusFact; }
++
++    Fact* gpsStatus() { return &_gpsStatusFact; }
++
++    Fact* linkStatus() { return &_linkStatusFact; }
++
++    Fact* overallStatus() { return &_overallStatusFact; }
++
++    Fact* batteryPercent() { return &_batteryPercentFact; }
++
++    Fact* gpsSatellites() { return &_gpsSatellitesFact; }
++
++    Fact* linkLossPercent() { return &_linkLossPercentFact; }
++
++    QVariantList activeAlerts() const;
++
++    /// Hides the banner for @p metric. The alert is not raised again unless the metric gets worse.
++    Q_INVOKABLE void dismissAlert(int metric);
++
++    // Overrides from FactGroup
++    void handleMessage(Vehicle* vehicle, const mavlink_message_t& message) final;
++
++signals:
++    void activeAlertsChanged();
++    /// Emitted once per health degradation (never for duplicates).
++    void healthAlert(int metric, int level, const QString& message);
++
++private slots:
++    void _evaluate();
++
++private:
++    struct ActiveAlert
++    {
++        int level = Unknown;
++        QString message;
++        qint64 raisedMs = 0;
++    };
++
++    struct LossSample
++    {
++        quint64 received = 0;
++        quint64 lost = 0;
++    };
++
++    Thresholds _readThresholds() const;
++    Level _evaluateBatteries(const Thresholds& thresholds);
++    Level _evaluateGpsFacts(const Thresholds& thresholds);
++    double _updateLossPercent();
++    QString _alertMessage(int metric, int level) const;
++    void _updateMetric(int metric, Level level, qint64 nowMs);
++    static void _setFactValue(Fact& fact, const QVariant& value);
++
++    Vehicle* _vehicle = nullptr;
++    QTimer _evaluateTimer;
++    QTimer _graceTimer;
++    QElapsedTimer _clock;
++    qint64 _lastMessageMs = -1;
++    qint64 _silenceMs = 0;
++    double _lossPercent = 0.0;
++    bool _silenceWarning = false;
++    bool _alertsEnabled = false;
++    QList<LossSample> _lossSamples;
++
++    std::array<FlightHealthAlertLatch, 3> _latches;
++    std::array<ActiveAlert, 3> _activeAlerts;
++
++    Fact _batteryStatusFact = Fact(0, QStringLiteral("batteryStatus"), FactMetaData::valueTypeUint8);
++    Fact _gpsStatusFact = Fact(0, QStringLiteral("gpsStatus"), FactMetaData::valueTypeUint8);
++    Fact _linkStatusFact = Fact(0, QStringLiteral("linkStatus"), FactMetaData::valueTypeUint8);
++    Fact _overallStatusFact = Fact(0, QStringLiteral("overallStatus"), FactMetaData::valueTypeUint8);
++    Fact _batteryPercentFact = Fact(0, QStringLiteral("batteryPercent"), FactMetaData::valueTypeDouble);
++    Fact _gpsSatellitesFact = Fact(0, QStringLiteral("gpsSatellites"), FactMetaData::valueTypeUint32);
++    Fact _linkLossPercentFact = Fact(0, QStringLiteral("linkLossPercent"), FactMetaData::valueTypeDouble);
++};
+diff --git a/src/Vehicle/Vehicle.cc b/src/Vehicle/Vehicle.cc
+index f9ffe2ef2..1075b8ceb 100644
+--- a/src/Vehicle/Vehicle.cc
++++ b/src/Vehicle/Vehicle.cc
+@@ -2,6 +2,7 @@
+ #include "Actuators.h"
+ #include "BatteryFactGroupListModel.h"
+ #include "EscStatusFactGroupListModel.h"
++#include "FlightHealthFactGroup.h"
+ #include "RadioStatusFactGroup.h"
+ #include "TerrainFactGroup.h"
+ #include "VehicleClockFactGroup.h"
+@@ -328,6 +329,8 @@ void Vehicle::_commonInit(LinkInterface* link)
+     _radioStatusFactGroup           = new RadioStatusFactGroup(this);
+     _batteryFactGroupListModel      = new BatteryFactGroupListModel(this);
+     _escStatusFactGroupListModel    = new EscStatusFactGroupListModel(this);
++    // Reads the groups above and _vehicleLinkManager, so it must be created after them
++    _flightHealthFactGroup          = new FlightHealthFactGroup(this, this);
+ 
+     if (!_offlineEditingVehicle) {
+         _terrainProtocolHandler = new TerrainProtocolHandler(this, _terrainFactGroup, this);
+@@ -360,6 +363,7 @@ void Vehicle::_commonInit(LinkInterface* link)
+     _addFactGroup(_rpmFactGroup,               _rpmFactGroupName);
+     _addFactGroup(_terrainFactGroup,           _terrainFactGroupName);
+     _addFactGroup(_radioStatusFactGroup,       _radioStatusFactGroupName);
++    _addFactGroup(_flightHealthFactGroup,      _flightHealthFactGroupName);
+ 
+     // Add firmware-specific fact groups, if provided
+     QMap<QString, FactGroup*>* fwFactGroups = _firmwarePlugin->factGroups();
+diff --git a/src/Vehicle/Vehicle.h b/src/Vehicle/Vehicle.h
+index 5592a62af..4c9eb782d 100644
+--- a/src/Vehicle/Vehicle.h
++++ b/src/Vehicle/Vehicle.h
+@@ -33,6 +33,7 @@ class VehicleLinkManager;
+ class AutoPilotPlugin;
+ class BatteryFactGroupListModel;
+ class EscStatusFactGroupListModel;
++class FlightHealthFactGroup;
+ class GimbalController;
+ class RadioStatusFactGroup;
+ class TerrainFactGroup;
+@@ -91,6 +92,7 @@ class Vehicle : public VehicleFactGroup, public VehicleTypes
+     Q_MOC_INCLUDE("Actuators.h")
+     Q_MOC_INCLUDE("AutoPilotPlugin.h")
+     Q_MOC_INCLUDE("Autotune.h")
++    Q_MOC_INCLUDE("FlightHealthFactGroup.h")
+     Q_MOC_INCLUDE("GimbalController.h")
+     Q_MOC_INCLUDE("LinkInterface.h")
+     Q_MOC_INCLUDE("MAVLinkLogManager.h")
+@@ -251,6 +253,7 @@ class Vehicle : public VehicleFactGroup, public VehicleTypes
+     Q_PROPERTY(FactGroup*           generator       READ generatorFactGroup         CONSTANT)
+     Q_PROPERTY(FactGroup*           efi             READ efiFactGroup               CONSTANT)
+     Q_PROPERTY(FactGroup*           radioStatus     READ radioStatusFactGroup       CONSTANT)
++    Q_PROPERTY(FlightHealthFactGroup* flightHealth  READ flightHealthFactGroup      CONSTANT)
+     Q_PROPERTY(Actuators*           actuators       READ actuators                  CONSTANT)
+ 
+     // Dynamic FactGroupListModel properties
+@@ -564,6 +567,7 @@ class Vehicle : public VehicleFactGroup, public VehicleTypes
+     FactGroup* efiFactGroup                 ();
+     FactGroup* radioStatusFactGroup         ();
+     FactGroup* rpmFactGroup                 ();
++    FlightHealthFactGroup* flightHealthFactGroup() { return _flightHealthFactGroup; }
+ 
+     QmlObjectListModel* batteries           ();
+     QmlObjectListModel* escs                ();
+@@ -1087,6 +1091,7 @@ private slots:
+     const QString _efiFactGroupName =                QStringLiteral("efi");
+     const QString _rpmFactGroupName =                QStringLiteral("rpm");
+     const QString _radioStatusFactGroupName =        QStringLiteral("radioStatus");
++    const QString _flightHealthFactGroupName =       QStringLiteral("flightHealth");
+ 
+     VehicleFactGroup*               _vehicleFactGroup;
+     VehicleGPSFactGroup*                _gpsFactGroup               = nullptr;
+@@ -1107,6 +1112,7 @@ private slots:
+     VehicleRPMFactGroup*                _rpmFactGroup               = nullptr;
+     TerrainFactGroup*                   _terrainFactGroup           = nullptr;
+     RadioStatusFactGroup*               _radioStatusFactGroup       = nullptr;
++    FlightHealthFactGroup*              _flightHealthFactGroup      = nullptr;
+ 
+     // Live SERVO_OUTPUT_RAW values (microseconds). Indexed 0..15 -> SERVO1..SERVO16.
+     QVector<int>                       _servoOutputRawValues = QVector<int>(16, -1);
+diff --git a/test/Vehicle/CMakeLists.txt b/test/Vehicle/CMakeLists.txt
+index e90c50acd..abe9c679f 100644
+--- a/test/Vehicle/CMakeLists.txt
++++ b/test/Vehicle/CMakeLists.txt
+@@ -15,6 +15,8 @@ target_sources(${CMAKE_PROJECT_NAME}
+         FTPControllerTest.h
+         FirmwareUpgradeControllerTest.cc
+         FirmwareUpgradeControllerTest.h
++        FlightHealthFactGroupTest.cc
++        FlightHealthFactGroupTest.h
+         InitialConnectTest.cc
+         InitialConnectTest.h
+         InitialConnectPeripheralStartupTest.cc
+@@ -59,6 +61,7 @@ add_qgc_test(APMStartMissionTest LABELS Integration Vehicle)
+ add_qgc_test(FTPControllerTest LABELS Integration Vehicle RESOURCE_LOCK TempFiles)
+ add_qgc_test(FTPManagerTest LABELS Integration Vehicle)
+ add_qgc_test(FirmwareUpgradeControllerTest LABELS Unit Vehicle)
++add_qgc_test(FlightHealthFactGroupTest LABELS Integration Vehicle)
+ add_qgc_test(InitialConnectTest LABELS Integration Vehicle)
+ add_qgc_test(InitialConnectPeripheralStartupTest LABELS Integration Vehicle)
+ add_qgc_test(MAVLinkLogManagerTest LABELS Integration Vehicle)
+diff --git a/test/Vehicle/FlightHealthFactGroupTest.cc b/test/Vehicle/FlightHealthFactGroupTest.cc
+new file mode 100644
+index 000000000..e8738ba58
+--- /dev/null
++++ b/test/Vehicle/FlightHealthFactGroupTest.cc
+@@ -0,0 +1,203 @@
++#include "FlightHealthFactGroupTest.h"
++
++#include <QtTest/QSignalSpy>
++#include <QtTest/QTest>
++
++#include "FlightHealthFactGroup.h"
++#include "MAVLinkLib.h"
++#include "MockLink.h"
++#include "UnitTest.h"
++#include "Vehicle.h"
++#include "VehicleLinkManager.h"
++
++namespace {
++
++using Level = FlightHealthFactGroup::Level;
++
++const FlightHealthFactGroup::Thresholds kDefaults{};
++
++int linkAlertCount(const QSignalSpy& spy)
++{
++    int count = 0;
++    for (const QList<QVariant>& args : spy) {
++        if (args.at(0).toInt() == FlightHealthFactGroup::Link) {
++            count++;
++        }
++    }
++    return count;
++}
++
++bool hasActiveAlert(const FlightHealthFactGroup* health, int metric)
++{
++    for (const QVariant& alert : health->activeAlerts()) {
++        if (alert.toMap().value(QStringLiteral("metric")).toInt() == metric) {
++            return true;
++        }
++    }
++    return false;
++}
++
++}  // namespace
++
++void FlightHealthFactGroupTest::_testBatteryLevel_data()
++{
++    QTest::addColumn<double>("percent");
++    QTest::addColumn<int>("chargeState");
++    QTest::addColumn<int>("expected");
++
++    const double nan = qQNaN();
++    QTest::newRow("no data") << nan << int(MAV_BATTERY_CHARGE_STATE_UNDEFINED) << int(FlightHealthFactGroup::Unknown);
++    QTest::newRow("full") << 90.0 << int(MAV_BATTERY_CHARGE_STATE_UNDEFINED) << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("just above warning") << 31.0 << int(MAV_BATTERY_CHARGE_STATE_OK) << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("at warning") << 30.0 << int(MAV_BATTERY_CHARGE_STATE_OK) << int(FlightHealthFactGroup::Warning);
++    QTest::newRow("at critical") << 15.0 << int(MAV_BATTERY_CHARGE_STATE_OK) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("autopilot low wins") << 80.0 << int(MAV_BATTERY_CHARGE_STATE_LOW)
++                                        << int(FlightHealthFactGroup::Warning);
++    QTest::newRow("autopilot emergency wins")
++        << 50.0 << int(MAV_BATTERY_CHARGE_STATE_EMERGENCY) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("percent worse than state")
++        << 10.0 << int(MAV_BATTERY_CHARGE_STATE_LOW) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("state only") << nan << int(MAV_BATTERY_CHARGE_STATE_CRITICAL)
++                                << int(FlightHealthFactGroup::Critical);
++}
++
++void FlightHealthFactGroupTest::_testBatteryLevel()
++{
++    QFETCH(double, percent);
++    QFETCH(int, chargeState);
++    QFETCH(int, expected);
++
++    QCOMPARE(int(FlightHealthFactGroup::evaluateBattery(percent, chargeState, kDefaults)), expected);
++}
++
++void FlightHealthFactGroupTest::_testGpsLevel_data()
++{
++    QTest::addColumn<bool>("telemetry");
++    QTest::addColumn<int>("satellites");
++    QTest::addColumn<int>("fixType");
++    QTest::addColumn<int>("expected");
++
++    QTest::newRow("no telemetry") << false << 0 << 0 << int(FlightHealthFactGroup::Unknown);
++    QTest::newRow("good 3D") << true << 12 << int(GPS_FIX_TYPE_3D_FIX) << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("at warning threshold") << true << 8 << int(GPS_FIX_TYPE_3D_FIX) << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("below warning") << true << 7 << int(GPS_FIX_TYPE_3D_FIX) << int(FlightHealthFactGroup::Warning);
++    QTest::newRow("below critical") << true << 4 << int(GPS_FIX_TYPE_3D_FIX) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("2D fix only") << true << 12 << int(GPS_FIX_TYPE_2D_FIX) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("no fix") << true << 0 << int(GPS_FIX_TYPE_NO_FIX) << int(FlightHealthFactGroup::Critical);
++    QTest::newRow("RTK fixed") << true << 20 << int(GPS_FIX_TYPE_RTK_FIXED) << int(FlightHealthFactGroup::Ok);
++}
++
++void FlightHealthFactGroupTest::_testGpsLevel()
++{
++    QFETCH(bool, telemetry);
++    QFETCH(int, satellites);
++    QFETCH(int, fixType);
++    QFETCH(int, expected);
++
++    QCOMPARE(int(FlightHealthFactGroup::evaluateGps(telemetry, satellites, fixType, kDefaults)), expected);
++}
++
++void FlightHealthFactGroupTest::_testLinkLevel_data()
++{
++    QTest::addColumn<bool>("heardFrom");
++    QTest::addColumn<bool>("commLost");
++    QTest::addColumn<qint64>("silenceMs");
++    QTest::addColumn<double>("lossPercent");
++    QTest::addColumn<int>("expected");
++
++    QTest::newRow("never heard") << false << false << qint64(0) << 0.0 << int(FlightHealthFactGroup::Unknown);
++    QTest::newRow("healthy") << true << false << qint64(100) << 0.0 << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("silence at limit") << true << false << qint64(2000) << 0.0 << int(FlightHealthFactGroup::Ok);
++    QTest::newRow("silence over limit") << true << false << qint64(2001) << 0.0 << int(FlightHealthFactGroup::Warning);
++    QTest::newRow("packet loss") << true << false << qint64(100) << 10.0 << int(FlightHealthFactGroup::Warning);
++    QTest::newRow("comm lost") << true << true << qint64(4000) << 0.0 << int(FlightHealthFactGroup::Critical);
++}
++
++void FlightHealthFactGroupTest::_testLinkLevel()
++{
++    QFETCH(bool, heardFrom);
++    QFETCH(bool, commLost);
++    QFETCH(qint64, silenceMs);
++    QFETCH(double, lossPercent);
++    QFETCH(int, expected);
++
++    QCOMPARE(int(FlightHealthFactGroup::evaluateLink(heardFrom, commLost, silenceMs, lossPercent, kDefaults)),
++             expected);
++}
++
++void FlightHealthFactGroupTest::_testAlertLatchSuppressesDuplicates()
++{
++    constexpr qint64 hold = FlightHealthAlertLatch::RecoveryHoldMs;
++    FlightHealthAlertLatch latch;
++
++    QVERIFY(!latch.update(FlightHealthFactGroup::Ok, 0));
++    QVERIFY(!latch.update(FlightHealthFactGroup::Unknown, 10));
++
++    QVERIFY(latch.update(FlightHealthFactGroup::Warning, 100));              // degradation -> alert
++    QVERIFY(!latch.update(FlightHealthFactGroup::Warning, 200));             // same level -> no duplicate
++
++    QVERIFY(!latch.update(FlightHealthFactGroup::Ok, 300));                  // brief recovery...
++    QVERIFY(!latch.update(FlightHealthFactGroup::Warning, 300 + hold - 1));  // ...and back: still a duplicate
++
++    QVERIFY(latch.update(FlightHealthFactGroup::Critical, 1000 + hold));     // worse again -> alert
++
++    QVERIFY(!latch.update(FlightHealthFactGroup::Ok, 2000 + hold));
++    QVERIFY(!latch.update(FlightHealthFactGroup::Ok, 2000 + (2 * hold)));      // stayed OK for the hold time
++    QCOMPARE(latch.alertedLevel(), int(FlightHealthFactGroup::Ok));
++    QVERIFY(latch.update(FlightHealthFactGroup::Warning, 2001 + (2 * hold)));  // a genuinely new degradation
++}
++
++void FlightHealthFactGroupTest::_testCommLostRaisesSingleAlert()
++{
++    _connectMockLink(MAV_AUTOPILOT_ARDUPILOTMEGA);
++    QVERIFY(_vehicle);
++    QVERIFY(_mockLink);
++
++    FlightHealthFactGroup* const health = _vehicle->flightHealthFactGroup();
++    QVERIFY(health);
++    QVERIFY(_vehicle->getFactGroup(QStringLiteral("flightHealth")) == health);
++
++    QSignalSpy initialConnectSpy(_vehicle, &Vehicle::initialConnectComplete);
++    QVERIFY_TRUE_WAIT(initialConnectSpy.count() > 0 || _vehicle->isInitialConnectComplete(), TestTimeout::mediumMs());
++
++    // Same as VehicleLinkManagerTest: comm loss makes MavCommandQueue give up any pending command.
++    ignoreLogMessage("Vehicle.MavCommandQueue", QtWarningMsg,
++                     QRegularExpression("Giving up sending command after max retries:"));
++
++    QTRY_COMPARE_WITH_TIMEOUT(health->linkStatus()->rawValue().toInt(), int(FlightHealthFactGroup::Ok),
++                              TestTimeout::mediumMs());
++    QTRY_VERIFY_WITH_TIMEOUT(health->batteryStatus()->rawValue().toInt() != FlightHealthFactGroup::Unknown,
++                             TestTimeout::mediumMs());
++    QTRY_VERIFY_WITH_TIMEOUT(health->gpsStatus()->rawValue().toInt() != FlightHealthFactGroup::Unknown,
++                             TestTimeout::mediumMs());
++
++    QSignalSpy alertSpy(health, &FlightHealthFactGroup::healthAlert);
++    QVERIFY(alertSpy.isValid());
++
++    const int commLostTimeoutMs =
++        VehicleLinkManager::kTestCommLostDetectionTimeoutMs + (2 * FlightHealthFactGroup::EvaluateIntervalMs);
++
++    // First loss: exactly one Critical link alert, shown in the banner list.
++    _mockLink->setCommLost(true);
++    QTRY_COMPARE_WITH_TIMEOUT(health->linkStatus()->rawValue().toInt(), int(FlightHealthFactGroup::Critical),
++                              commLostTimeoutMs);
++    QTRY_COMPARE_WITH_TIMEOUT(linkAlertCount(alertSpy), 1, TestTimeout::shortMs());
++    QVERIFY(hasActiveAlert(health, FlightHealthFactGroup::Link));
++
++    // Recovery clears the banner.
++    _mockLink->setCommLost(false);
++    QTRY_VERIFY_WITH_TIMEOUT(health->linkStatus()->rawValue().toInt() != FlightHealthFactGroup::Critical,
++                             TestTimeout::mediumMs());
++    QTRY_VERIFY_WITH_TIMEOUT(!hasActiveAlert(health, FlightHealthFactGroup::Link), TestTimeout::shortMs());
++
++    // Losing the link again within the recovery hold time is the same incident: no duplicate alert.
++    _mockLink->setCommLost(true);
++    QTRY_COMPARE_WITH_TIMEOUT(health->linkStatus()->rawValue().toInt(), int(FlightHealthFactGroup::Critical),
++                              commLostTimeoutMs);
++    QCOMPARE(linkAlertCount(alertSpy), 1);
++
++    _mockLink->setCommLost(false);
++    _disconnectMockLink();
++}
++
++UT_REGISTER_TEST(FlightHealthFactGroupTest, TestLabel::Integration, TestLabel::Vehicle)
+diff --git a/test/Vehicle/FlightHealthFactGroupTest.h b/test/Vehicle/FlightHealthFactGroupTest.h
+new file mode 100644
+index 000000000..f48c5c33a
+--- /dev/null
++++ b/test/Vehicle/FlightHealthFactGroupTest.h
+@@ -0,0 +1,20 @@
++#pragma once
++
++#include "BaseClasses/VehicleTestManualConnect.h"
++
++/// Tests FlightHealthFactGroup: the battery/GPS/link level rules, alert de-duplication, and
++/// the end-to-end comm-loss alert on a MockLink ArduPilot vehicle.
++class FlightHealthFactGroupTest : public VehicleTestManualConnect
++{
++    Q_OBJECT
++
++private slots:
++    void _testBatteryLevel_data();
++    void _testBatteryLevel();
++    void _testGpsLevel_data();
++    void _testGpsLevel();
++    void _testLinkLevel_data();
++    void _testLinkLevel();
++    void _testAlertLatchSuppressesDuplicates();
++    void _testCommLostRaisesSingleAlert();
++};

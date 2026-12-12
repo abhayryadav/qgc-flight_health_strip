@@ -1,0 +1,6 @@
+>> Cloning QGroundControl (Stable_V5.1) into /home/a/qgc-dev/qgroundcontrol
+Cloning into '/home/a/qgc-dev/qgroundcontrol'...
+Switched to a new branch 'feature/flight-health-strip'
+>> Base commit:
+8229b895661dbaedc5673ea0569e757db94d3db2 2026-10-28 fix(OnboardLogs): block log transfers while the vehicle is armed (backport #15401)
+>> Current branch: feature/flight-health-strip
